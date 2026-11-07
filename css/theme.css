@@ -25,3 +25,19 @@
   --muted:   #7C6B92;
   --paper-dim: #4B3A66;
 }
+
+/* ---------- DARK MODE ---------- */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ink:        #150D20;   /* page background */
+  --panel:      #1F1430;   /* cards, header surfaces */
+  --line:       #3A2754;   /* borders */
+  --paper:      #F3ECFA;   /* main text */
+  --paper-dim:  #C9BAD9;   /* secondary text */
+  --muted:      #9C8BB3;
+  --signal:     #FF7A22;   /* orange, slightly brighter for dark */
+  --accent2:    #B36AE0;   /* purple, lighter so it's readable */
+  --accent2-deep: #4A1266;
+  --ok:         #3DD598;
+  --danger:     #FF6B6B;
+}

@@ -19,8 +19,8 @@ window.SITE = {
      To ADD one: copy a block, give it a new href + page file.
      Order here = order on the home page and in the nav.          */
    sections: [
-    { id:"bank",  show:true, label:"Question Bank", href:"bank.html",
-      icon:"✈", blurb:"PA-28 Archer technical specific MCQs. Practice mode or timed test." },
+    { id:"bank",  show:true, label:"Question Bank", href:"https://dgca-qns-bank.vercel.app/",
+      icon:"✈", blurb:"DGCA QNS Bank: questions for all DGCA subjects. Practice mode or timed test." },
 
     { id:"notes", show:true, label:"Notes", href:"notes.html",
       icon:"📘", blurb:"Ground school notes, checklists and quick-reference sheets." },

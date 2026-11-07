@@ -164,6 +164,22 @@ a { color: var(--signal); }
   .topbar { position: relative; }
 }
 
+/* ---------------- Theme toggle button ---------------- */
+
+.theme-btn {
+  width: 34px;
+  height: 34px;
+  font-size: 1rem;
+  line-height: 1;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  cursor: pointer;
+  color: var(--paper);
+}
+
+.theme-btn:hover { border-color: var(--signal); }
+
 /* ---------------- Breadcrumbs ---------------- */
 
 .breadcrumbs {
@@ -350,6 +366,7 @@ html.is-blurred body {
   filter: blur(14px);
   transition: filter 100ms ease;
 }
+
 /* ---------------- Games page ---------------- */
 
 .games-page { max-width: 1040px; }
