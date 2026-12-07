@@ -63,12 +63,6 @@
       padding: 0;
     }
 
-    html,
-    body {
-      overflow-x: hidden;
-      max-width: 100%;
-    }
-
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, "Helvetica Neue", Arial, sans-serif;
       background-color: var(--bg-page);
@@ -163,14 +157,12 @@
     .btn {
       border: none;
       border-radius: 10px;
-      padding: 10px 15px;
-      min-height: 44px;
-      font-size: 0.88rem;
+      padding: 9px 15px;
+      font-size: 0.86rem;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      justify-content: center;
       gap: 7px;
       transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.15s ease;
     }
@@ -350,10 +342,10 @@
       text-transform: uppercase;
     }
 
-    .header-blue   { background: linear-gradient(135deg, #4338ca, #6366f1); }
-    .header-amber  { background: linear-gradient(135deg, #047857, #0d9488); }
-    .header-indigo { background: linear-gradient(135deg, #1d4ed8, #2563eb); }
-    .header-teal   { background: linear-gradient(135deg, #0284c7, #06b6d4); }
+    .header-blue   { background: linear-gradient(135deg, #1d4ed8, #2563eb); }
+    .header-amber  { background: linear-gradient(135deg, #b45309, #d97706); }
+    .header-indigo { background: linear-gradient(135deg, #3730a3, #4f46e5); }
+    .header-teal   { background: linear-gradient(135deg, #0f766e, #0d9488); }
 
     .card-body {
       padding: 18px 20px;
@@ -385,21 +377,19 @@
     }
 
     .aircraft-dropdown {
-      padding: 10px 14px;
-      min-height: 44px;
-      max-width: 100%;
+      padding: 9px 14px;
       border-radius: 10px;
-      border: 2px solid #c7d2fe;
-      background: var(--indigo-50);
-      color: #312e81;
+      border: 2px solid #bfdbfe;
+      background: var(--blue-50);
+      color: #1e3a8a;
       font-weight: 700;
-      font-size: 16px;
+      font-size: 0.94rem;
       cursor: pointer;
       outline: none;
     }
 
     .aircraft-dropdown:focus {
-      border-color: var(--indigo-600);
+      border-color: var(--blue-600);
     }
 
     .bem-summary-pills {
@@ -409,9 +399,9 @@
     }
 
     .bem-chip {
-      background: var(--indigo-50);
-      border: 1px solid #c7d2fe;
-      color: #312e81;
+      background: var(--blue-50);
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
       padding: 6px 13px;
       border-radius: 10px;
       font-size: 0.86rem;
@@ -431,30 +421,28 @@
     }
 
     .ac-pill {
-      padding: 10px 14px;
-      min-height: 44px;
-      flex-shrink: 0;
+      padding: 8px 13px;
       border-radius: 999px;
       border: 1.5px solid #cbd5e1;
       background: #f8fafc;
       color: #334155;
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       font-weight: 700;
       cursor: pointer;
       transition: all 0.14s ease;
     }
 
     .ac-pill:hover {
-      border-color: var(--indigo-600);
-      color: var(--indigo-600);
-      background: var(--indigo-50);
+      border-color: var(--blue-600);
+      color: var(--blue-600);
+      background: var(--blue-50);
     }
 
     .ac-pill.active {
-      background: var(--indigo-600);
-      border-color: var(--indigo-600);
+      background: var(--blue-600);
+      border-color: var(--blue-600);
       color: #ffffff;
-      box-shadow: 0 3px 10px rgba(79, 70, 229, 0.3);
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.3);
     }
 
     .custom-bem-box {
@@ -501,16 +489,11 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
-      background: var(--emerald-50);
-      border: 1.5px solid #a7f3d0;
+      background: var(--amber-50);
+      border: 1.5px solid #fde68a;
       border-radius: var(--radius-md);
       padding: 12px 14px;
       transition: border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    .input-group:focus-within {
-      border-color: var(--emerald-600);
-      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.18);
     }
 
     .input-group:focus-within {
@@ -563,11 +546,10 @@
 
     .input-with-unit input {
       width: 100%;
-      min-height: 44px;
       border: none;
       outline: none;
       padding: 10px 12px;
-      font-size: 16px;
+      font-size: 1.08rem;
       font-weight: 700;
       color: var(--text-main);
       background: transparent;
@@ -608,8 +590,6 @@
        ========================================================================== */
     .table-wrap {
       overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      max-width: 100%;
     }
 
     table.lnt-table {
@@ -691,19 +671,19 @@
     }
 
     /* ==========================================================================
-       CG GRAPH CONTAINER & LEGEND
+       CG GRAPH CARD (TEAL/CYAN)
        ========================================================================== */
     .canvas-container {
+      position: relative;
       width: 100%;
       height: 460px;
-      position: relative;
-      border-radius: var(--radius-md);
-      overflow: hidden;
-      border: 1px solid var(--border-soft);
       background: #ffffff;
+      border-radius: var(--radius-md);
+      border: 1px solid #cbd5e1;
+      overflow: hidden;
     }
 
-    #cgCanvas {
+    canvas#cgCanvas {
       display: block;
       width: 100%;
       height: 100%;
@@ -713,13 +693,15 @@
       margin-top: 14px;
       display: flex;
       flex-wrap: wrap;
-      gap: 12px 18px;
-      font-size: 0.8rem;
+      gap: 14px;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.82rem;
       font-weight: 600;
       color: var(--text-muted);
-      padding: 10px 14px;
       background: #f8fafc;
-      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      border-radius: 10px;
       border: 1px solid var(--border-soft);
     }
 
@@ -730,22 +712,39 @@
     }
 
     .swatch {
-      width: 12px;
-      height: 12px;
-      border-radius: 3px;
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
       display: inline-block;
-      flex-shrink: 0;
     }
 
-    .swatch-env  { background: rgba(13, 148, 136, 0.25); border: 2px solid #0f766e; }
-    .swatch-mtow { background: transparent; border-top: 2px dashed #dc2626; height: 0; width: 16px; border-radius: 0; }
-    .swatch-ok   { background: #10b981; border: 2px solid #064e3b; border-radius: 50%; }
-    .swatch-bad  { background: #ef4444; border: 2px solid #7f1d1d; border-radius: 50%; }
+    .swatch-env {
+      background: rgba(13, 148, 136, 0.18);
+      border: 2px solid #0f766e;
+    }
+
+    .swatch-mtow {
+      width: 18px;
+      height: 0;
+      border-top: 2.5px dashed #dc2626;
+    }
+
+    .swatch-ok {
+      border-radius: 50%;
+      background: #10b981;
+      border: 2px solid #064e3b;
+    }
+
+    .swatch-bad {
+      border-radius: 50%;
+      background: #ef4444;
+      border: 2px solid #7f1d1d;
+    }
 
     /* ==========================================================================
-       RESPONSIVE BREAKPOINTS (MOBILE-FIRST & MULTI-DEVICE)
+       RESPONSIVE BREAKPOINTS
        ========================================================================== */
-    @media (max-width: 1024px) {
+    @media (max-width: 1120px) {
       .workspace-grid {
         grid-template-columns: 1fr;
       }
@@ -754,118 +753,21 @@
       }
     }
 
-    @media (max-width: 768px) {
-      .app-header {
-        position: static;
-        padding: 14px 14px;
-      }
-      .header-inner {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 12px;
-      }
-      .header-actions {
-        justify-content: space-between;
-      }
-      .header-actions .btn {
-        flex: 1 1 auto;
-      }
-      .container {
-        margin-top: 14px;
-        padding: 0 12px;
-        gap: 14px;
-      }
-      .card-header {
-        padding: 12px 14px;
-      }
-      .card-body {
-        padding: 14px;
-      }
-      .select-wrap {
-        width: 100%;
-      }
-      .aircraft-dropdown {
-        width: 100%;
-      }
-      /* Touch-scrollable horizontal pill strip on mobile */
-      .pill-grid {
-        flex-wrap: nowrap;
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-        padding-bottom: 6px;
-        scrollbar-width: none;
-      }
-      .pill-grid::-webkit-scrollbar {
-        display: none;
-      }
-      .bem-summary-pills {
-        width: 100%;
-        gap: 8px;
-      }
-      .bem-chip {
-        flex: 1 1 calc(50% - 8px);
-        font-size: 0.8rem;
-        padding: 6px 10px;
-      }
+    @media (max-width: 640px) {
       .inputs-grid {
         grid-template-columns: 1fr;
-        gap: 12px;
       }
-      /* Compact 2x2 KPI strip so key outputs stay visible near top on phones */
       .kpi-grid {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 10px;
-      }
-      .kpi-card {
-        padding: 12px;
-      }
-      .kpi-value {
-        font-size: 1.22rem;
-      }
-      .kpi-sub {
-        font-size: 0.72rem;
-      }
-      /* Compact readable table on narrow phone screens */
-      table.lnt-table {
-        font-size: 0.8rem;
-      }
-      table.lnt-table th,
-      table.lnt-table td {
-        padding: 8px 7px;
-      }
-      table.lnt-table th:nth-child(1) {
-        width: 40px;
+        grid-template-columns: 1fr;
       }
       .canvas-container {
-        height: 330px;
+        height: 360px;
+      }
+      .app-header {
+        padding: 14px 16px;
       }
       .brand h1 {
-        font-size: 1.12rem;
-      }
-      .brand p {
-        font-size: 0.76rem;
-      }
-      .status-banner {
-        padding: 12px 14px;
-      }
-      .status-left {
-        font-size: 0.92rem;
-      }
-    }
-
-    @media (max-width: 380px) {
-      .kpi-value {
-        font-size: 1.08rem;
-      }
-      .canvas-container {
-        height: 300px;
-      }
-      .header-actions {
-        gap: 8px;
-      }
-      .reg-badge {
-        width: 100%;
-        justify-content: center;
+        font-size: 1.15rem;
       }
     }
 
@@ -972,9 +874,9 @@
         <span class="kpi-sub" id="kpiCgLimits">Allowed: 82.00" – 93.00"</span>
       </div>
       <div class="kpi-card kpi-margin">
-        <span class="kpi-label">Total Fuel (Kg)</span>
-        <span class="kpi-value" id="kpiFuelKg">0.00 kg</span>
-        <span class="kpi-sub" id="kpiMargin">Margin: +0.00 lbs</span>
+        <span class="kpi-label">Margin to MTOW</span>
+        <span class="kpi-value" id="kpiMargin">0.00 lbs</span>
+        <span class="kpi-sub" id="kpiMarginSub">Remaining payload capacity</span>
       </div>
       <div class="kpi-card kpi-status valid" id="kpiStatusCard">
         <span class="kpi-label">Envelope Status</span>
@@ -1016,7 +918,7 @@
               <label for="customBemWeight">Custom BEM Weight</label>
             </div>
             <div class="input-with-unit">
-              <input type="number" inputmode="decimal" id="customBemWeight" step="0.01" min="0" value="1770.00" />
+              <input type="number" id="customBemWeight" step="0.01" min="0" value="1770.00" />
               <span class="unit-badge">lbs</span>
             </div>
           </div>
@@ -1025,7 +927,7 @@
               <label for="customBemArm">Custom BEM Arm</label>
             </div>
             <div class="input-with-unit">
-              <input type="number" inputmode="decimal" id="customBemArm" step="0.01" min="0" value="86.40" />
+              <input type="number" id="customBemArm" step="0.01" min="0" value="86.40" />
               <span class="unit-badge">inch</span>
             </div>
           </div>
@@ -1054,7 +956,7 @@
                   <label for="inPic">PIC (Pilot in Command)</label>
                 </div>
                 <div class="input-with-unit">
-                  <input type="number" inputmode="decimal" id="inPic" min="0" step="0.5" value="75" placeholder="0" />
+                  <input type="number" id="inPic" min="0" step="0.5" value="75" placeholder="0" />
                   <span class="unit-badge">Kgs</span>
                 </div>
                 <div class="input-meta">
@@ -1069,7 +971,7 @@
                   <label for="inCopilot">CO-PILOT</label>
                 </div>
                 <div class="input-with-unit">
-                  <input type="number" inputmode="decimal" id="inCopilot" min="0" step="0.5" value="70" placeholder="0" />
+                  <input type="number" id="inCopilot" min="0" step="0.5" value="70" placeholder="0" />
                   <span class="unit-badge">Kgs</span>
                 </div>
                 <div class="input-meta">
@@ -1084,7 +986,7 @@
                   <label for="inBaggage">Baggage</label>
                 </div>
                 <div class="input-with-unit">
-                  <input type="number" inputmode="decimal" id="inBaggage" min="0" step="0.5" value="10" placeholder="0" />
+                  <input type="number" id="inBaggage" min="0" step="0.5" value="10" placeholder="0" />
                   <span class="unit-badge">Kgs</span>
                 </div>
                 <div class="input-meta">
@@ -1100,7 +1002,7 @@
                   <span class="fuel-kg-readout" id="fuelKgReadout">100.80 Kg</span>
                 </div>
                 <div class="input-with-unit">
-                  <input type="number" inputmode="decimal" id="inFuel" min="0" step="1" value="120" placeholder="0" />
+                  <input type="number" id="inFuel" min="0" step="1" value="120" placeholder="0" />
                   <span class="unit-badge">Ltrs</span>
                 </div>
                 <div class="input-meta">
@@ -1116,7 +1018,7 @@
                   <span class="opt-tag">Optional</span>
                 </div>
                 <div class="input-with-unit">
-                  <input type="number" inputmode="decimal" id="inLhr" min="0" step="0.5" value="0" placeholder="0" />
+                  <input type="number" id="inLhr" min="0" step="0.5" value="0" placeholder="0" />
                   <span class="unit-badge">Kgs</span>
                 </div>
                 <div class="input-meta">
@@ -1132,7 +1034,7 @@
                   <span class="opt-tag">Optional</span>
                 </div>
                 <div class="input-with-unit">
-                  <input type="number" inputmode="decimal" id="inRhr" min="0" step="0.5" value="0" placeholder="0" />
+                  <input type="number" id="inRhr" min="0" step="0.5" value="0" placeholder="0" />
                   <span class="unit-badge">Kgs</span>
                 </div>
                 <div class="input-meta">
@@ -1534,12 +1436,11 @@
         document.getElementById('kpiToCg').textContent = `${fmt(toCg, 2)} in`;
         document.getElementById('kpiCgLimits').textContent = `Allowed: ${fmt(fwdLimit, 2)}" – 93.00"`;
 
-        document.getElementById('kpiFuelKg').textContent = `${fmt(fuelKg, 2)} kg`;
-        const elKpiMargin = document.getElementById('kpiMargin');
-        elKpiMargin.textContent = margin >= 0
-          ? `Margin: +${fmt(margin)} lbs`
-          : `OVERWEIGHT: ${fmt(margin)} lbs`;
-        elKpiMargin.style.color = margin >= 0 ? '#475569' : '#dc2626';
+        document.getElementById('kpiMargin').textContent = `${margin >= 0 ? '+' : ''}${fmt(margin)} lbs`;
+        document.getElementById('kpiMargin').style.color = margin >= 0 ? '#0f172a' : '#dc2626';
+        document.getElementById('kpiMarginSub').textContent = margin >= 0
+          ? 'Remaining weight margin'
+          : 'OVERWEIGHT — Reduce load';
 
         const kpiStatusCard = document.getElementById('kpiStatusCard');
         kpiStatusCard.classList.toggle('valid', isValid);
@@ -1595,9 +1496,8 @@
 
       function drawGraph() {
         const rect = canvasContainer.getBoundingClientRect();
-        const width = Math.max(260, Math.floor(rect.width));
-        const height = Math.max(260, Math.floor(rect.height));
-        const isNarrow = width < 440;
+        const width = Math.max(300, Math.floor(rect.width));
+        const height = Math.max(300, Math.floor(rect.height));
         const dpr = window.devicePixelRatio || 1;
 
         if (canvas.width !== Math.floor(width * dpr) || canvas.height !== Math.floor(height * dpr)) {
@@ -1609,10 +1509,8 @@
         ctx.scale(dpr, dpr);
         ctx.clearRect(0, 0, width, height);
 
-        // Adaptive margins for mobile vs desktop
-        const pad = isNarrow
-          ? { top: 34, right: 16, bottom: 44, left: 48 }
-          : { top: 44, right: 28, bottom: 54, left: 66 };
+        // Margins
+        const pad = { top: 44, right: 28, bottom: 54, left: 66 };
         const plotW = width - pad.left - pad.right;
         const plotH = height - pad.top - pad.bottom;
 
@@ -1633,13 +1531,13 @@
 
         // Title
         ctx.fillStyle = '#0f172a';
-        ctx.font = `bold ${isNarrow ? 13 : 15}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+        ctx.font = 'bold 15px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('CG Normal Category', pad.left + plotW / 2, isNarrow ? 21 : 26);
+        ctx.fillText('CG Normal Category', pad.left + plotW / 2, 26);
 
         // Gridlines: Vertical (every 1 inch from 81 to 94)
         ctx.lineWidth = 1;
-        ctx.font = `600 ${isNarrow ? 9.5 : 11}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+        ctx.font = '600 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'top';
         for (let x = xMin; x <= xMax; x += 1) {
@@ -1650,11 +1548,8 @@
           ctx.lineTo(px, pad.top + plotH);
           ctx.stroke();
 
-          // On very narrow screens, label every 2 inches to prevent overlap
-          if (!isNarrow || x % 2 === 0 || x === xMin || x === xMax) {
-            ctx.fillStyle = '#475569';
-            ctx.fillText(String(x), px, pad.top + plotH + 6);
-          }
+          ctx.fillStyle = '#475569';
+          ctx.fillText(String(x), px, pad.top + plotH + 8);
         }
 
         // Gridlines: Horizontal (every 100 lbs from 1400 to 2600)
@@ -1668,10 +1563,8 @@
           ctx.lineTo(pad.left + plotW, py);
           ctx.stroke();
 
-          if (!isNarrow || y % 200 === 0) {
-            ctx.fillStyle = '#475569';
-            ctx.fillText(String(y), pad.left - 6, py);
-          }
+          ctx.fillStyle = '#475569';
+          ctx.fillText(String(y), pad.left - 8, py);
         }
 
         // MTOW 2550 Dashed Reference Line
@@ -1736,13 +1629,13 @@
 
         // Axis Titles
         ctx.fillStyle = '#1e293b';
-        ctx.font = `700 ${isNarrow ? 10.5 : 12}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+        ctx.font = '700 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'bottom';
-        ctx.fillText('CG Location (Inches Aft of Datum)', pad.left + plotW / 2, height - 6);
+        ctx.fillText('CG Location (Inches Aft of Datum)', pad.left + plotW / 2, height - 10);
 
         ctx.save();
-        ctx.translate(isNarrow ? 12 : 18, pad.top + plotH / 2);
+        ctx.translate(18, pad.top + plotH / 2);
         ctx.rotate(-Math.PI / 2);
         ctx.textAlign = 'center';
         ctx.textBaseline = 'top';
@@ -1835,10 +1728,6 @@
       });
 
       window.addEventListener('resize', drawGraph);
-      if (typeof ResizeObserver !== 'undefined') {
-        const ro = new ResizeObserver(() => drawGraph());
-        ro.observe(canvasContainer);
-      }
 
       // Initialize on load
       initAircraftUI();
