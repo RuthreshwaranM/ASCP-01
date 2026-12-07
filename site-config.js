@@ -25,6 +25,9 @@ window.SITE = {
     { id:"notes", show:true, label:"Notes", href:"notes.html",
       icon:"📘", blurb:"Ground school notes, checklists and quick-reference sheets." },
 
+    { id:"loadtrim", show:true, label:"Load & Trim", href:"loadtrim.html",
+      icon:"⚖", blurb:"PA-28 weight and balance calculator with live CG envelope graph. Print or save as PDF." },
+
     { id:"games", show:true, label:"Games", href:"games.html",
       icon:"🎮", blurb:"Take a break. Play Akasa Sky Run and Akasa Air Race, and top the leaderboard." },
 
