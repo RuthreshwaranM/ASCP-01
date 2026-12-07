@@ -1,0 +1,1738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PA-28 Load and Trim Sheet</title>
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & RESET (100% OFFLINE — NO EXTERNAL DEPENDENCIES)
+       ========================================================================== */
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-card: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-light: #64748b;
+      --border-soft: #e2e8f0;
+
+      /* Aviation Section Accents */
+      --navy-900: #0b1f3a;
+      --navy-800: #132f57;
+      --navy-700: #1d4ed8;
+
+      --blue-600: #2563eb;
+      --blue-100: #dbeafe;
+      --blue-50: #eff6ff;
+
+      --amber-600: #d97706;
+      --amber-500: #f59e0b;
+      --amber-100: #fef3c7;
+      --amber-50: #fffbeb;
+
+      --indigo-600: #4f46e5;
+      --indigo-100: #e0e7ff;
+      --indigo-50: #eef2ff;
+
+      --teal-600: #0d9488;
+      --teal-100: #ccfbf1;
+      --teal-50: #f0fdfa;
+
+      --purple-600: #7c3aed;
+      --purple-100: #ede9fe;
+      --purple-50: #f5f3ff;
+
+      --emerald-600: #059669;
+      --emerald-100: #d1fae5;
+      --emerald-50: #ecfdf5;
+
+      --red-600: #dc2626;
+      --red-100: #fee2e2;
+      --red-50: #fef2f2;
+
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.07);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: 40px;
+    }
+
+    /* ==========================================================================
+       HEADER (DEEP AVIATION NAVY GRADIENT)
+       ========================================================================== */
+    .app-header {
+      background: linear-gradient(135deg, var(--navy-900) 0%, var(--navy-800) 55%, #1e40af 100%);
+      color: #ffffff;
+      padding: 18px 24px;
+      box-shadow: 0 4px 18px rgba(11, 31, 58, 0.25);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .header-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      line-height: 1.2;
+    }
+
+    .brand p {
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .reg-badge {
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      letter-spacing: 0.05em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .reg-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #34d399;
+      box-shadow: 0 0 8px #34d399;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 15px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-reset {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+    }
+
+    .btn-reset:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    .btn-print {
+      background: #f59e0b;
+      color: #0f172a;
+      box-shadow: 0 2px 10px rgba(245, 158, 11, 0.35);
+    }
+
+    .btn-print:hover {
+      background: #fbbf24;
+    }
+
+    /* ==========================================================================
+       MAIN CONTAINER & LAYOUT
+       ========================================================================== */
+    .container {
+      max-width: 1380px;
+      margin: 22px auto 0;
+      padding: 0 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Status Banner */
+    .status-banner {
+      border-radius: var(--radius-lg);
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-weight: 700;
+      border: 2px solid transparent;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.2s ease;
+    }
+
+    .status-banner.valid {
+      background: var(--emerald-50);
+      border-color: var(--emerald-600);
+      color: #065f46;
+    }
+
+    .status-banner.invalid {
+      background: var(--red-50);
+      border-color: var(--red-600);
+      color: #991b1b;
+    }
+
+    .status-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 1.02rem;
+    }
+
+    .status-pill {
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #ffffff;
+    }
+
+    .valid .status-pill {
+      background: var(--emerald-600);
+    }
+
+    .invalid .status-pill {
+      background: var(--red-600);
+    }
+
+    .status-reasons {
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+      border-left: 5px solid var(--teal-600);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .kpi-card.kpi-weight { border-left-color: var(--teal-600); background: linear-gradient(to right, var(--teal-50), #fff 45%); }
+    .kpi-card.kpi-cg     { border-left-color: var(--purple-600); background: linear-gradient(to right, var(--purple-50), #fff 45%); }
+    .kpi-card.kpi-margin { border-left-color: var(--blue-600); background: linear-gradient(to right, var(--blue-50), #fff 45%); }
+    .kpi-card.kpi-status.valid   { border-left-color: var(--emerald-600); background: linear-gradient(to right, var(--emerald-50), #fff 45%); }
+    .kpi-card.kpi-status.invalid { border-left-color: var(--red-600); background: linear-gradient(to right, var(--red-50), #fff 45%); }
+
+    .kpi-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .kpi-value {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.2;
+    }
+
+    .kpi-sub {
+      font-size: 0.8rem;
+      color: var(--text-light);
+      font-weight: 500;
+    }
+
+    /* Card Base */
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--border-soft);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      color: #ffffff;
+    }
+
+    .card-header h2 {
+      font-size: 1.02rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .card-header .badge-tag {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .header-blue   { background: linear-gradient(135deg, #1d4ed8, #2563eb); }
+    .header-amber  { background: linear-gradient(135deg, #b45309, #d97706); }
+    .header-indigo { background: linear-gradient(135deg, #3730a3, #4f46e5); }
+    .header-teal   { background: linear-gradient(135deg, #0f766e, #0d9488); }
+
+    .card-body {
+      padding: 18px 20px;
+    }
+
+    /* ==========================================================================
+       AIRCRAFT SELECTOR CARD
+       ========================================================================== */
+    .aircraft-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .select-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .select-wrap label {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .aircraft-dropdown {
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 2px solid #bfdbfe;
+      background: var(--blue-50);
+      color: #1e3a8a;
+      font-weight: 700;
+      font-size: 0.94rem;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .aircraft-dropdown:focus {
+      border-color: var(--blue-600);
+    }
+
+    .bem-summary-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .bem-chip {
+      background: var(--blue-50);
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      padding: 6px 13px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .bem-chip span {
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-right: 4px;
+    }
+
+    .pill-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .ac-pill {
+      padding: 8px 13px;
+      border-radius: 999px;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .ac-pill:hover {
+      border-color: var(--blue-600);
+      color: var(--blue-600);
+      background: var(--blue-50);
+    }
+
+    .ac-pill.active {
+      background: var(--blue-600);
+      border-color: var(--blue-600);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.3);
+    }
+
+    .custom-bem-box {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: #eff6ff;
+      border: 1.5px dashed #3b82f6;
+      display: none;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+    }
+
+    .custom-bem-box.visible {
+      display: grid;
+    }
+
+    /* ==========================================================================
+       TWO-COLUMN MAIN WORKSPACE
+       ========================================================================== */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1.25fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .col-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* ==========================================================================
+       MANUAL INPUTS CARD (AMBER/GOLD)
+       ========================================================================== */
+    .inputs-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: var(--amber-50);
+      border: 1.5px solid #fde68a;
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input-group:focus-within {
+      border-color: var(--amber-600);
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.18);
+    }
+
+    .input-group.optional {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+      border-style: dashed;
+    }
+
+    .input-group.optional:focus-within {
+      border-color: var(--indigo-600);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+    }
+
+    .input-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .input-label-row label {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .opt-tag {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #64748b;
+      background: #e2e8f0;
+      padding: 2px 7px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .input-with-unit {
+      display: flex;
+      align-items: center;
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 9px;
+      overflow: hidden;
+    }
+
+    .input-with-unit input {
+      width: 100%;
+      border: none;
+      outline: none;
+      padding: 10px 12px;
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text-main);
+      background: transparent;
+    }
+
+    .unit-badge {
+      padding: 0 12px;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      background: #f1f5f9;
+      color: #334155;
+      font-size: 0.8rem;
+      font-weight: 800;
+      border-left: 1px solid #cbd5e1;
+      white-space: nowrap;
+    }
+
+    .input-meta {
+      font-size: 0.77rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 600;
+    }
+
+    .fuel-kg-readout {
+      color: #b45309;
+      font-weight: 800;
+      background: #fef3c7;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    /* ==========================================================================
+       LOAD & TRIM TABLE (INDIGO)
+       ========================================================================== */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table.lnt-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    table.lnt-table th {
+      background: #eef2ff;
+      color: #312e81;
+      font-weight: 800;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 11px 12px;
+      text-align: right;
+      border-bottom: 2px solid #c7d2fe;
+      white-space: nowrap;
+    }
+
+    table.lnt-table th:nth-child(1) { text-align: center; width: 58px; }
+    table.lnt-table th:nth-child(2) { text-align: left; }
+
+    table.lnt-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+    }
+
+    table.lnt-table td:nth-child(1) {
+      text-align: center;
+      color: var(--text-light);
+      font-weight: 700;
+    }
+
+    table.lnt-table td:nth-child(2) {
+      text-align: left;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    /* Color-coded row groups */
+    tr.row-bem       { background: #eff6ff; }
+    tr.row-crew      { background: #ffffff; }
+    tr.row-pax       { background: #f8fafc; color: #475569; }
+    tr.row-baggage   { background: #fffbeb; }
+    tr.row-fuel      { background: #f0fdfa; }
+    tr.row-ramp      { background: #e0e7ff; font-weight: 800; }
+    tr.row-ramp td   { font-weight: 800; color: #1e1b4b; border-top: 2px solid #818cf8; }
+    tr.row-allowance { background: #fef2f2; color: #991b1b; }
+    tr.row-to        { background: #dcfce7; }
+    tr.row-to td     { font-weight: 800; font-size: 0.96rem; color: #064e3b; border-top: 2px solid #10b981; border-bottom: 2px solid #10b981; }
+    tr.row-to.over td { background: #fee2e2; color: #7f1d1d; border-color: #ef4444; }
+
+    tr.row-cg td {
+      background: #1e1b4b;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 1rem;
+      padding: 13px 12px;
+      border-bottom: none;
+    }
+
+    .subtle-arm {
+      font-style: italic;
+      color: #64748b;
+      font-weight: 600;
+    }
+
+    .cg-subtext {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 500;
+      color: #c7d2fe;
+      margin-top: 2px;
+    }
+
+    /* ==========================================================================
+       CG GRAPH CARD (TEAL/CYAN)
+       ========================================================================== */
+    .canvas-container {
+      position: relative;
+      width: 100%;
+      height: 460px;
+      background: #ffffff;
+      border-radius: var(--radius-md);
+      border: 1px solid #cbd5e1;
+      overflow: hidden;
+    }
+
+    canvas#cgCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .graph-legend {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: #f8fafc;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-soft);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      display: inline-block;
+    }
+
+    .swatch-env {
+      background: rgba(13, 148, 136, 0.18);
+      border: 2px solid #0f766e;
+    }
+
+    .swatch-mtow {
+      width: 18px;
+      height: 0;
+      border-top: 2.5px dashed #dc2626;
+    }
+
+    .swatch-ok {
+      border-radius: 50%;
+      background: #10b981;
+      border: 2px solid #064e3b;
+    }
+
+    .swatch-bad {
+      border-radius: 50%;
+      background: #ef4444;
+      border: 2px solid #7f1d1d;
+    }
+
+    /* ==========================================================================
+       RESPONSIVE BREAKPOINTS
+       ========================================================================== */
+    @media (max-width: 1120px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .inputs-grid {
+        grid-template-columns: 1fr;
+      }
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+      .canvas-container {
+        height: 360px;
+      }
+      .app-header {
+        padding: 14px 16px;
+      }
+      .brand h1 {
+        font-size: 1.15rem;
+      }
+    }
+
+    /* ==========================================================================
+       PRINT STYLESHEET (CLEAN PDF / PAPER LOAD & TRIM SHEET)
+       ========================================================================== */
+    @media print {
+      body {
+        background: #ffffff;
+        padding-bottom: 0;
+      }
+      .app-header {
+        position: static;
+        background: #0b1f3a !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        box-shadow: none;
+        padding: 12px 16px;
+      }
+      .btn, .pill-grid, .select-wrap {
+        display: none !important;
+      }
+      .container {
+        margin-top: 10px;
+        gap: 12px;
+      }
+      .card {
+        box-shadow: none;
+        break-inside: avoid;
+      }
+      .workspace-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      .canvas-container {
+        height: 340px;
+      }
+      .card-header, .status-banner, .kpi-card, tr.row-cg td, tr.row-to td, tr.row-ramp td {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       HEADER
+       ======================================================================== -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <!-- Inline SVG Airplane Icon -->
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>
+          </svg>
+        </div>
+        <div>
+          <h1>PA-28 LOAD &amp; TRIM SHEET</h1>
+          <p>Normal Category Weight &amp; Balance Calculator • MTOW 2,550 lbs</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="reg-badge" title="Selected Aircraft Registration">
+          <span class="reg-dot" id="headerStatusDot"></span>
+          <span id="headerRegText">VT-DGA</span>
+        </div>
+        <button type="button" class="btn btn-reset" id="btnReset" title="Reset manual inputs">
+          ↺ Reset Inputs
+        </button>
+        <button type="button" class="btn btn-print" id="btnPrint" title="Print or Save as PDF">
+          🖨 Print Sheet
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       MAIN CONTENT
+       ======================================================================== -->
+  <main class="container">
+
+    <!-- LIVE ENVELOPE STATUS BANNER -->
+    <section id="statusBanner" class="status-banner valid" role="status" aria-live="polite">
+      <div class="status-left">
+        <span class="status-pill" id="statusPill">SAFE</span>
+        <span id="statusTitle">WITHIN NORMAL CATEGORY LIMITS</span>
+      </div>
+      <div class="status-reasons" id="statusReasons">All weight and CG parameters are inside the approved envelope.</div>
+    </section>
+
+    <!-- KEY OUTPUTS KPI STRIP -->
+    <section class="kpi-grid" aria-label="Key Load and Trim Outputs">
+      <div class="kpi-card kpi-weight">
+        <span class="kpi-label">Takeoff Weight (T/O)</span>
+        <span class="kpi-value" id="kpiToWeight">0.00 lbs</span>
+        <span class="kpi-sub" id="kpiToWeightKg">0.0 kg • MTOW 2,550 lbs</span>
+      </div>
+      <div class="kpi-card kpi-cg">
+        <span class="kpi-label">Takeoff CG Location</span>
+        <span class="kpi-value" id="kpiToCg">0.00 in</span>
+        <span class="kpi-sub" id="kpiCgLimits">Allowed: 82.00" – 93.00"</span>
+      </div>
+      <div class="kpi-card kpi-margin">
+        <span class="kpi-label">Margin to MTOW</span>
+        <span class="kpi-value" id="kpiMargin">0.00 lbs</span>
+        <span class="kpi-sub" id="kpiMarginSub">Remaining payload capacity</span>
+      </div>
+      <div class="kpi-card kpi-status valid" id="kpiStatusCard">
+        <span class="kpi-label">Envelope Status</span>
+        <span class="kpi-value" id="kpiStatusText">WITHIN LIMITS</span>
+        <span class="kpi-sub" id="kpiStatusSub">Normal Category Approved</span>
+      </div>
+    </section>
+
+    <!-- AIRCRAFT SELECTOR CARD (BLUE ACCENT) -->
+    <section class="card">
+      <div class="card-header header-blue">
+        <h2>✈ 1. Select Aircraft Registration</h2>
+        <span class="badge-tag">11 Fleet Presets + Custom</span>
+      </div>
+      <div class="card-body">
+        <div class="aircraft-top-row">
+          <div class="select-wrap">
+            <label for="aircraftSelect">Aircraft:</label>
+            <select id="aircraftSelect" class="aircraft-dropdown" aria-label="Select PA-28 Aircraft">
+              <!-- Populated by JS -->
+            </select>
+          </div>
+          <div class="bem-summary-pills">
+            <div class="bem-chip"><span>BEM Weight:</span> <strong id="displayBemWeight">1814.81 lbs</strong></div>
+            <div class="bem-chip"><span>BEM Arm:</span> <strong id="displayBemArm">88.18 in</strong></div>
+            <div class="bem-chip"><span>BEM Moment:</span> <strong id="displayBemMoment">160029.95</strong></div>
+          </div>
+        </div>
+
+        <!-- Quick-select Registration Pills -->
+        <div class="pill-grid" id="aircraftPills" role="group" aria-label="Quick Select Aircraft">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Custom Aircraft BEM Inputs (Shown only when Custom PA-28 is selected) -->
+        <div class="custom-bem-box" id="customBemBox">
+          <div class="input-group" style="background:#ffffff; border-color:#93c5fd;">
+            <div class="input-label-row">
+              <label for="customBemWeight">Custom BEM Weight</label>
+            </div>
+            <div class="input-with-unit">
+              <input type="number" id="customBemWeight" step="0.01" min="0" value="1770.00" />
+              <span class="unit-badge">lbs</span>
+            </div>
+          </div>
+          <div class="input-group" style="background:#ffffff; border-color:#93c5fd;">
+            <div class="input-label-row">
+              <label for="customBemArm">Custom BEM Arm</label>
+            </div>
+            <div class="input-with-unit">
+              <input type="number" id="customBemArm" step="0.01" min="0" value="86.40" />
+              <span class="unit-badge">inch</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TWO-COLUMN WORKSPACE: LEFT = INPUTS + TABLE, RIGHT = CG GRAPH -->
+    <div class="workspace-grid">
+
+      <!-- LEFT COLUMN -->
+      <div class="col-stack">
+
+        <!-- MANUAL INPUTS CARD (AMBER / GOLD) -->
+        <section class="card">
+          <div class="card-header header-amber">
+            <h2>✎ 2. Load Entry — TO BE FILLED ONLY</h2>
+            <span class="badge-tag">Live Auto-Calculate</span>
+          </div>
+          <div class="card-body">
+            <div class="inputs-grid">
+
+              <!-- PIC -->
+              <div class="input-group">
+                <div class="input-label-row">
+                  <label for="inPic">PIC (Pilot in Command)</label>
+                </div>
+                <div class="input-with-unit">
+                  <input type="number" id="inPic" min="0" step="0.5" value="75" placeholder="0" />
+                  <span class="unit-badge">Kgs</span>
+                </div>
+                <div class="input-meta">
+                  <span>Arm: 80.5 in</span>
+                  <span id="metaPicLbs">= 165.38 lbs</span>
+                </div>
+              </div>
+
+              <!-- CO-PILOT -->
+              <div class="input-group">
+                <div class="input-label-row">
+                  <label for="inCopilot">CO-PILOT</label>
+                </div>
+                <div class="input-with-unit">
+                  <input type="number" id="inCopilot" min="0" step="0.5" value="70" placeholder="0" />
+                  <span class="unit-badge">Kgs</span>
+                </div>
+                <div class="input-meta">
+                  <span>Arm: 80.5 in</span>
+                  <span id="metaCopLbs">= 154.35 lbs</span>
+                </div>
+              </div>
+
+              <!-- BAGGAGE -->
+              <div class="input-group">
+                <div class="input-label-row">
+                  <label for="inBaggage">Baggage</label>
+                </div>
+                <div class="input-with-unit">
+                  <input type="number" id="inBaggage" min="0" step="0.5" value="10" placeholder="0" />
+                  <span class="unit-badge">Kgs</span>
+                </div>
+                <div class="input-meta">
+                  <span>Arm: 142.8 in</span>
+                  <span id="metaBagLbs">= 22.05 lbs</span>
+                </div>
+              </div>
+
+              <!-- TOTAL FUEL -->
+              <div class="input-group">
+                <div class="input-label-row">
+                  <label for="inFuel">Total Fuel</label>
+                  <span class="fuel-kg-readout" id="fuelKgReadout">100.80 Kg</span>
+                </div>
+                <div class="input-with-unit">
+                  <input type="number" id="inFuel" min="0" step="1" value="120" placeholder="0" />
+                  <span class="unit-badge">Ltrs</span>
+                </div>
+                <div class="input-meta">
+                  <span>Arm: 95 in (×1.852)</span>
+                  <span id="metaFuelLbs">= 222.24 lbs</span>
+                </div>
+              </div>
+
+              <!-- LH REAR PASSENGER (OPTIONAL) -->
+              <div class="input-group optional">
+                <div class="input-label-row">
+                  <label for="inLhr">LH Rear Passenger</label>
+                  <span class="opt-tag">Optional</span>
+                </div>
+                <div class="input-with-unit">
+                  <input type="number" id="inLhr" min="0" step="0.5" value="0" placeholder="0" />
+                  <span class="unit-badge">Kgs</span>
+                </div>
+                <div class="input-meta">
+                  <span>Arm: 118.1 in</span>
+                  <span id="metaLhrLbs">= 0.00 lbs</span>
+                </div>
+              </div>
+
+              <!-- RH REAR PASSENGER (OPTIONAL) -->
+              <div class="input-group optional">
+                <div class="input-label-row">
+                  <label for="inRhr">RH Rear Passenger</label>
+                  <span class="opt-tag">Optional</span>
+                </div>
+                <div class="input-with-unit">
+                  <input type="number" id="inRhr" min="0" step="0.5" value="0" placeholder="0" />
+                  <span class="unit-badge">Kgs</span>
+                </div>
+                <div class="input-meta">
+                  <span>Arm: 118.1 in</span>
+                  <span id="metaRhrLbs">= 0.00 lbs</span>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </section>
+
+        <!-- LOAD & TRIM CALCULATION TABLE (INDIGO) -->
+        <section class="card">
+          <div class="card-header header-indigo">
+            <h2>📊 3. Load &amp; Trim Calculation Sheet</h2>
+            <span class="badge-tag">Exact Excel Formulas</span>
+          </div>
+          <div class="table-wrap">
+            <table class="lnt-table">
+              <thead>
+                <tr>
+                  <th>SR. NO.</th>
+                  <th>DESCRIPTION</th>
+                  <th>WEIGHT (LBS)</th>
+                  <th>ARM (INCH)</th>
+                  <th>MOMENT</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="row-bem">
+                  <td>1</td>
+                  <td>BEM</td>
+                  <td id="tBemW">0.00</td>
+                  <td id="tBemA">0.00</td>
+                  <td id="tBemM">0.00</td>
+                </tr>
+                <tr class="row-crew">
+                  <td>2</td>
+                  <td>PIC</td>
+                  <td id="tPicW">0.00</td>
+                  <td>80.5</td>
+                  <td id="tPicM">0.00</td>
+                </tr>
+                <tr class="row-crew">
+                  <td>3</td>
+                  <td>CO-PILOT</td>
+                  <td id="tCopW">0.00</td>
+                  <td>80.5</td>
+                  <td id="tCopM">0.00</td>
+                </tr>
+                <tr class="row-pax">
+                  <td>4</td>
+                  <td>LH Rear Passenger</td>
+                  <td id="tLhrW">0.00</td>
+                  <td>118.1</td>
+                  <td id="tLhrM">0.00</td>
+                </tr>
+                <tr class="row-pax">
+                  <td>5</td>
+                  <td>RH Rear Passenger</td>
+                  <td id="tRhrW">0.00</td>
+                  <td>118.1</td>
+                  <td id="tRhrM">0.00</td>
+                </tr>
+                <tr class="row-baggage">
+                  <td>6</td>
+                  <td>Baggage</td>
+                  <td id="tBagW">0.00</td>
+                  <td>142.8</td>
+                  <td id="tBagM">0.00</td>
+                </tr>
+                <tr class="row-fuel">
+                  <td>7</td>
+                  <td>Total Fuel</td>
+                  <td id="tFuelW">0.00</td>
+                  <td>95</td>
+                  <td id="tFuelM">0.00</td>
+                </tr>
+                <tr class="row-ramp">
+                  <td>8</td>
+                  <td>Ramp Weight</td>
+                  <td id="tRampW">0.00</td>
+                  <td id="tRampA" class="subtle-arm">—</td>
+                  <td id="tRampM">0.00</td>
+                </tr>
+                <tr class="row-allowance">
+                  <td>9</td>
+                  <td>Fuel Allowance</td>
+                  <td>-7.41</td>
+                  <td>95</td>
+                  <td>-703.95</td>
+                </tr>
+                <tr class="row-to" id="rowTo">
+                  <td>10</td>
+                  <td>T/O Weight</td>
+                  <td id="tToW">0.00</td>
+                  <td>—</td>
+                  <td id="tToM">0.00</td>
+                </tr>
+                <tr class="row-cg">
+                  <td colspan="2" style="text-align:left;">Centre of Gravity (CG in Inch)</td>
+                  <td colspan="3" style="text-align:right;" id="tCgCell" title="">
+                    <span id="tCgVal">0.00 in</span>
+                    <span class="cg-subtext" id="tCgPrecise">Exact: 0.0000 in</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- RIGHT COLUMN: CG NORMAL CATEGORY GRAPH -->
+      <div class="col-stack">
+        <section class="card">
+          <div class="card-header header-teal">
+            <h2>📈 4. CG Normal Category Graph</h2>
+            <span class="badge-tag">Interactive Envelope</span>
+          </div>
+          <div class="card-body">
+            <div class="canvas-container" id="canvasContainer">
+              <canvas id="cgCanvas"></canvas>
+            </div>
+
+            <div class="graph-legend">
+              <span class="legend-item"><span class="swatch swatch-env"></span> Normal Category Envelope</span>
+              <span class="legend-item"><span class="swatch swatch-mtow"></span> MTOW (2,550 lbs)</span>
+              <span class="legend-item"><span class="swatch swatch-ok"></span> T/O Point (Within Limits)</span>
+              <span class="legend-item"><span class="swatch swatch-bad"></span> T/O Point (Out of Limits)</span>
+            </div>
+          </div>
+        </section>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ========================================================================
+         1. EXACT AIRCRAFT DATABASE (11 PRESETS + CUSTOM)
+         ======================================================================== */
+      const AIRCRAFT_DB = [
+        { reg: 'VT-DGA', bemW: 1814.81, bemA: 88.18 },
+        { reg: 'VT-DGB', bemW: 1766.71, bemA: 86.45 },
+        { reg: 'VT-DGC', bemW: 1767.71, bemA: 86.11 },
+        { reg: 'VT-DGD', bemW: 1767.71, bemA: 86.06 },
+        { reg: 'VT-DGE', bemW: 1764.71, bemA: 86.11 },
+        { reg: 'VT-DGH', bemW: 1775.71, bemA: 86.61 },
+        { reg: 'VT-DGI', bemW: 1764.71, bemA: 86.42 },
+        { reg: 'VT-DGK', bemW: 1761.71, bemA: 86.38 },
+        { reg: 'VT-DGL', bemW: 1770.71, bemA: 86.28 },
+        { reg: 'VT-DGO', bemW: 1765.71, bemA: 86.48 },
+        { reg: 'VT-DGQ', bemW: 1770.71, bemA: 86.40 },
+        { reg: 'Custom PA-28', bemW: 1770.00, bemA: 86.40, isCustom: true }
+      ];
+
+      /* Exact Constants from Excel */
+      const KG_TO_LBS = 2.205;
+      const FUEL_LTRS_TO_KG = 0.84;
+      const FUEL_LTRS_TO_LBS = 1.852;
+      const ARM_PIC = 80.5;
+      const ARM_COP = 80.5;
+      const ARM_LHR = 118.1;
+      const ARM_RHR = 118.1;
+      const ARM_BAG = 142.8;
+      const ARM_FUEL = 95;
+      const FUEL_ALLOWANCE_W = -7.41;
+      const FUEL_ALLOWANCE_M = -703.95; // -7.41 * 95
+      const MTOW = 2550;
+      const MIN_W = 1400;
+
+      /* Envelope Polygon Vertices */
+      const ENVELOPE_PTS = [
+        { x: 82.0, y: 1400 },
+        { x: 82.0, y: 2050 },
+        { x: 88.6, y: 2550 },
+        { x: 93.0, y: 2550 },
+        { x: 93.0, y: 1400 },
+        { x: 82.0, y: 1400 }
+      ];
+
+      /* State */
+      let selectedReg = 'VT-DGA';
+      let latestState = {
+        toWeight: 0,
+        toCg: 0,
+        isValid: true
+      };
+      let pulsePhase = 0;
+      let pulseAnimId = null;
+
+      /* DOM Elements */
+      const elSelect = document.getElementById('aircraftSelect');
+      const elPills = document.getElementById('aircraftPills');
+      const elCustomBox = document.getElementById('customBemBox');
+      const elCustomW = document.getElementById('customBemWeight');
+      const elCustomA = document.getElementById('customBemArm');
+
+      const inPic = document.getElementById('inPic');
+      const inCop = document.getElementById('inCopilot');
+      const inBag = document.getElementById('inBaggage');
+      const inFuel = document.getElementById('inFuel');
+      const inLhr = document.getElementById('inLhr');
+      const inRhr = document.getElementById('inRhr');
+
+      const canvas = document.getElementById('cgCanvas');
+      const canvasContainer = document.getElementById('canvasContainer');
+      const ctx = canvas.getContext('2d');
+
+      /* ========================================================================
+         2. INITIALIZE AIRCRAFT SELECTOR UI
+         ======================================================================== */
+      function initAircraftUI() {
+        elSelect.innerHTML = '';
+        elPills.innerHTML = '';
+
+        AIRCRAFT_DB.forEach((ac) => {
+          // Dropdown option
+          const opt = document.createElement('option');
+          opt.value = ac.reg;
+          opt.textContent = ac.isCustom
+            ? 'Custom PA-28 (Manual BEM)'
+            : `${ac.reg} — BEM ${ac.bemW.toFixed(2)} lbs @ ${ac.bemA.toFixed(2)}"`;
+          elSelect.appendChild(opt);
+
+          // Quick-select pill button
+          const pill = document.createElement('button');
+          pill.type = 'button';
+          pill.className = 'ac-pill' + (ac.reg === selectedReg ? ' active' : '');
+          pill.dataset.reg = ac.reg;
+          pill.textContent = ac.isCustom ? '⚙ Custom' : ac.reg;
+          pill.addEventListener('click', () => selectAircraft(ac.reg));
+          elPills.appendChild(pill);
+        });
+
+        elSelect.value = selectedReg;
+      }
+
+      function selectAircraft(reg) {
+        selectedReg = reg;
+        elSelect.value = reg;
+
+        document.querySelectorAll('.ac-pill').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.reg === reg);
+        });
+
+        const ac = AIRCRAFT_DB.find((a) => a.reg === reg);
+        if (ac && ac.isCustom) {
+          elCustomBox.classList.add('visible');
+        } else {
+          elCustomBox.classList.remove('visible');
+        }
+
+        document.getElementById('headerRegText').textContent = reg;
+        recalculate();
+      }
+
+      /* ========================================================================
+         3. HELPER FUNCTIONS
+         ======================================================================== */
+      function numVal(inputEl) {
+        const v = parseFloat(inputEl.value);
+        return Number.isFinite(v) && v >= 0 ? v : 0;
+      }
+
+      function fmt(n, decimals = 2) {
+        return Number.isFinite(n) ? n.toFixed(decimals) : '0.00';
+      }
+
+      function getForwardCgLimit(weight) {
+        if (weight <= 2050) return 82.0;
+        return 82.0 + ((88.6 - 82.0) * (weight - 2050)) / (2550 - 2050);
+      }
+
+      /* ========================================================================
+         4. CORE CALCULATION ENGINE (100% EXCEL MATCH)
+         ======================================================================== */
+      function recalculate() {
+        const ac = AIRCRAFT_DB.find((a) => a.reg === selectedReg) || AIRCRAFT_DB[0];
+        const bemW = ac.isCustom ? numVal(elCustomW) : ac.bemW;
+        const bemA = ac.isCustom ? numVal(elCustomA) : ac.bemA;
+        const bemM = bemW * bemA;
+
+        // Manual Inputs
+        const picKg = numVal(inPic);
+        const copKg = numVal(inCop);
+        const lhrKg = numVal(inLhr);
+        const rhrKg = numVal(inRhr);
+        const bagKg = numVal(inBag);
+        const fuelLtrs = numVal(inFuel);
+
+        // Conversions
+        const picW = picKg * KG_TO_LBS;
+        const copW = copKg * KG_TO_LBS;
+        const lhrW = lhrKg * KG_TO_LBS;
+        const rhrW = rhrKg * KG_TO_LBS;
+        const bagW = bagKg * KG_TO_LBS;
+        const fuelKg = fuelLtrs * FUEL_LTRS_TO_KG;
+        const fuelW = fuelLtrs * FUEL_LTRS_TO_LBS;
+
+        // Moments
+        const picM = picW * ARM_PIC;
+        const copM = copW * ARM_COP;
+        const lhrM = lhrW * ARM_LHR;
+        const rhrM = rhrW * ARM_RHR;
+        const bagM = bagW * ARM_BAG;
+        const fuelM = fuelW * ARM_FUEL;
+
+        // Row 8: Ramp Weight
+        const rampW = bemW + picW + copW + lhrW + rhrW + bagW + fuelW;
+        const rampM = bemM + picM + copM + lhrM + rhrM + bagM + fuelM;
+        const rampA = rampW > 0 ? rampM / rampW : 0;
+
+        // Row 10: T/O Weight & Moment
+        const toW = rampW + FUEL_ALLOWANCE_W;
+        const toM = rampM + FUEL_ALLOWANCE_M;
+        const toCg = toW > 0 ? toM / toW : 0;
+
+        // Envelope Validation
+        const fwdLimit = getForwardCgLimit(Math.min(Math.max(toW, MIN_W), MTOW));
+        const aftLimit = 93.0;
+        const reasons = [];
+
+        if (toW > MTOW) {
+          reasons.push(`Exceeds MTOW (2,550 lbs) by ${(toW - MTOW).toFixed(2)} lbs`);
+        }
+        if (toW < MIN_W) {
+          reasons.push(`Below Min Weight (1,400 lbs)`);
+        }
+        if (toCg < fwdLimit) {
+          reasons.push(`CG Forward of Limit (Min ${fwdLimit.toFixed(2)}" at this weight)`);
+        }
+        if (toCg > aftLimit) {
+          reasons.push(`CG Aft of Limit (Max 93.00")`);
+        }
+
+        const isValid = reasons.length === 0;
+
+        // Update BEM Header Pills
+        document.getElementById('displayBemWeight').textContent = `${fmt(bemW)} lbs`;
+        document.getElementById('displayBemArm').textContent = `${fmt(bemA)} in`;
+        document.getElementById('displayBemMoment').textContent = fmt(bemM);
+
+        // Update Input Meta Readouts
+        document.getElementById('metaPicLbs').textContent = `= ${fmt(picW)} lbs`;
+        document.getElementById('metaCopLbs').textContent = `= ${fmt(copW)} lbs`;
+        document.getElementById('metaBagLbs').textContent = `= ${fmt(bagW)} lbs`;
+        document.getElementById('metaFuelLbs').textContent = `= ${fmt(fuelW)} lbs`;
+        document.getElementById('fuelKgReadout').textContent = `${fmt(fuelKg)} Kg`;
+        document.getElementById('metaLhrLbs').textContent = `= ${fmt(lhrW)} lbs`;
+        document.getElementById('metaRhrLbs').textContent = `= ${fmt(rhrW)} lbs`;
+
+        // Update Table Cells
+        document.getElementById('tBemW').textContent = fmt(bemW);
+        document.getElementById('tBemA').textContent = fmt(bemA);
+        document.getElementById('tBemM').textContent = fmt(bemM);
+
+        document.getElementById('tPicW').textContent = fmt(picW);
+        document.getElementById('tPicM').textContent = fmt(picM);
+
+        document.getElementById('tCopW').textContent = fmt(copW);
+        document.getElementById('tCopM').textContent = fmt(copM);
+
+        document.getElementById('tLhrW').textContent = fmt(lhrW);
+        document.getElementById('tLhrM').textContent = fmt(lhrM);
+
+        document.getElementById('tRhrW').textContent = fmt(rhrW);
+        document.getElementById('tRhrM').textContent = fmt(rhrM);
+
+        document.getElementById('tBagW').textContent = fmt(bagW);
+        document.getElementById('tBagM').textContent = fmt(bagM);
+
+        document.getElementById('tFuelW').textContent = fmt(fuelW);
+        document.getElementById('tFuelM').textContent = fmt(fuelM);
+
+        document.getElementById('tRampW').textContent = fmt(rampW);
+        document.getElementById('tRampA').textContent = rampW > 0 ? fmt(rampA) : '—';
+        document.getElementById('tRampM').textContent = fmt(rampM);
+
+        document.getElementById('tToW').textContent = fmt(toW);
+        document.getElementById('tToM').textContent = fmt(toM);
+        document.getElementById('rowTo').classList.toggle('over', !isValid);
+
+        document.getElementById('tCgVal').textContent = `${fmt(toCg, 2)} in`;
+        document.getElementById('tCgPrecise').textContent = `Exact: ${fmt(toCg, 4)} in`;
+        document.getElementById('tCgCell').title = `Exact CG: ${fmt(toCg, 4)} inches`;
+
+        // Update KPI Cards
+        const toWeightKg = toW / KG_TO_LBS;
+        const margin = MTOW - toW;
+        document.getElementById('kpiToWeight').textContent = `${fmt(toW)} lbs`;
+        document.getElementById('kpiToWeightKg').textContent = `${fmt(toWeightKg, 1)} kg • MTOW 2,550 lbs`;
+
+        document.getElementById('kpiToCg').textContent = `${fmt(toCg, 2)} in`;
+        document.getElementById('kpiCgLimits').textContent = `Allowed: ${fmt(fwdLimit, 2)}" – 93.00"`;
+
+        document.getElementById('kpiMargin').textContent = `${margin >= 0 ? '+' : ''}${fmt(margin)} lbs`;
+        document.getElementById('kpiMargin').style.color = margin >= 0 ? '#0f172a' : '#dc2626';
+        document.getElementById('kpiMarginSub').textContent = margin >= 0
+          ? 'Remaining weight margin'
+          : 'OVERWEIGHT — Reduce load';
+
+        const kpiStatusCard = document.getElementById('kpiStatusCard');
+        kpiStatusCard.classList.toggle('valid', isValid);
+        kpiStatusCard.classList.toggle('invalid', !isValid);
+        document.getElementById('kpiStatusText').textContent = isValid ? 'WITHIN LIMITS' : 'OUT OF LIMITS';
+        document.getElementById('kpiStatusText').style.color = isValid ? '#065f46' : '#991b1b';
+        document.getElementById('kpiStatusSub').textContent = isValid
+          ? 'Normal Category Approved'
+          : reasons[0];
+
+        // Update Status Banner & Header Dot
+        const banner = document.getElementById('statusBanner');
+        banner.classList.toggle('valid', isValid);
+        banner.classList.toggle('invalid', !isValid);
+        document.getElementById('statusPill').textContent = isValid ? 'SAFE' : 'WARNING';
+        document.getElementById('statusTitle').textContent = isValid
+          ? 'WITHIN NORMAL CATEGORY LIMITS'
+          : 'OUT OF LIMITS — DO NOT DISPATCH';
+        document.getElementById('statusReasons').textContent = isValid
+          ? `T/O Weight ${fmt(toW)} lbs and CG ${fmt(toCg, 2)}" are safely inside the PA-28 Normal Category envelope.`
+          : reasons.join(' • ');
+
+        const dot = document.getElementById('headerStatusDot');
+        dot.style.background = isValid ? '#34d399' : '#f87171';
+        dot.style.boxShadow = isValid ? '0 0 8px #34d399' : '0 0 10px #ef4444';
+
+        // Store state for canvas & manage pulsing animation
+        latestState = { toWeight: toW, toCg: toCg, isValid };
+        managePulseLoop();
+        drawGraph();
+      }
+
+      /* ========================================================================
+         5. HIGH-DPI HTML5 CANVAS CG NORMAL CATEGORY GRAPH
+         ======================================================================== */
+      function managePulseLoop() {
+        if (!latestState.isValid && !pulseAnimId) {
+          const step = () => {
+            if (latestState.isValid) {
+              pulseAnimId = null;
+              return;
+            }
+            pulsePhase = (pulsePhase + 0.08) % (Math.PI * 2);
+            drawGraph();
+            pulseAnimId = requestAnimationFrame(step);
+          };
+          pulseAnimId = requestAnimationFrame(step);
+        } else if (latestState.isValid && pulseAnimId) {
+          cancelAnimationFrame(pulseAnimId);
+          pulseAnimId = null;
+        }
+      }
+
+      function drawGraph() {
+        const rect = canvasContainer.getBoundingClientRect();
+        const width = Math.max(300, Math.floor(rect.width));
+        const height = Math.max(300, Math.floor(rect.height));
+        const dpr = window.devicePixelRatio || 1;
+
+        if (canvas.width !== Math.floor(width * dpr) || canvas.height !== Math.floor(height * dpr)) {
+          canvas.width = Math.floor(width * dpr);
+          canvas.height = Math.floor(height * dpr);
+        }
+
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, width, height);
+
+        // Margins
+        const pad = { top: 44, right: 28, bottom: 54, left: 66 };
+        const plotW = width - pad.left - pad.right;
+        const plotH = height - pad.top - pad.bottom;
+
+        // Axis bounds
+        const xMin = 81, xMax = 94;
+        const yMin = 1400, yMax = 2650;
+
+        const toX = (cg) => pad.left + ((cg - xMin) / (xMax - xMin)) * plotW;
+        const toY = (w) => pad.top + plotH - ((w - yMin) / (yMax - yMin)) * plotH;
+
+        // Background
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, width, height);
+
+        // Plot Area Tint
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(pad.left, pad.top, plotW, plotH);
+
+        // Title
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 15px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('CG Normal Category', pad.left + plotW / 2, 26);
+
+        // Gridlines: Vertical (every 1 inch from 81 to 94)
+        ctx.lineWidth = 1;
+        ctx.font = '600 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        for (let x = xMin; x <= xMax; x += 1) {
+          const px = toX(x);
+          ctx.strokeStyle = x % 2 === 0 ? '#cbd5e1' : '#e2e8f0';
+          ctx.beginPath();
+          ctx.moveTo(px, pad.top);
+          ctx.lineTo(px, pad.top + plotH);
+          ctx.stroke();
+
+          ctx.fillStyle = '#475569';
+          ctx.fillText(String(x), px, pad.top + plotH + 8);
+        }
+
+        // Gridlines: Horizontal (every 100 lbs from 1400 to 2600)
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        for (let y = 1400; y <= 2600; y += 100) {
+          const py = toY(y);
+          ctx.strokeStyle = y % 200 === 0 ? '#cbd5e1' : '#e2e8f0';
+          ctx.beginPath();
+          ctx.moveTo(pad.left, py);
+          ctx.lineTo(pad.left + plotW, py);
+          ctx.stroke();
+
+          ctx.fillStyle = '#475569';
+          ctx.fillText(String(y), pad.left - 8, py);
+        }
+
+        // MTOW 2550 Dashed Reference Line
+        const yMtow = toY(2550);
+        ctx.save();
+        ctx.strokeStyle = '#dc2626';
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.moveTo(pad.left, yMtow);
+        ctx.lineTo(pad.left + plotW, yMtow);
+        ctx.stroke();
+        ctx.restore();
+
+        // MTOW label on left
+        ctx.fillStyle = '#dc2626';
+        ctx.font = '700 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText('MTOW 2550 lbs', pad.left + 6, yMtow - 3);
+
+        // Normal Category Envelope Polygon
+        ctx.save();
+        ctx.beginPath();
+        ENVELOPE_PTS.forEach((pt, idx) => {
+          const px = toX(pt.x);
+          const py = toY(pt.y);
+          if (idx === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(13, 148, 136, 0.16)';
+        ctx.fill();
+        ctx.lineWidth = 2.6;
+        ctx.strokeStyle = '#0f766e';
+        ctx.stroke();
+        ctx.restore();
+
+        // Envelope Corner Vertex Labels
+        ctx.fillStyle = '#0f766e';
+        ctx.font = '700 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+
+        // (82.0, 2050)
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('82.0", 2050', toX(82.0) + 5, toY(2050) + 10);
+
+        // (88.6, 2550)
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText('88.6"', toX(88.6) - 4, toY(2550) - 5);
+
+        // (93.0, 2550)
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText('93.0"', toX(93.0), toY(2550) - 5);
+
+        // Plot Frame Border
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(pad.left, pad.top, plotW, plotH);
+
+        // Axis Titles
+        ctx.fillStyle = '#1e293b';
+        ctx.font = '700 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText('CG Location (Inches Aft of Datum)', pad.left + plotW / 2, height - 10);
+
+        ctx.save();
+        ctx.translate(18, pad.top + plotH / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText('Aircraft Weight (lbs)', 0, 0);
+        ctx.restore();
+
+        // Plot T/O Loading Point
+        const { toCg, toWeight, isValid } = latestState;
+        const clampedX = Math.min(Math.max(toCg, xMin), xMax);
+        const clampedY = Math.min(Math.max(toWeight, yMin), yMax);
+        const px = toX(clampedX);
+        const py = toY(clampedY);
+
+        // Dashed crosshair drop-lines
+        ctx.save();
+        ctx.strokeStyle = isValid ? '#059669' : '#dc2626';
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(px, pad.top + plotH);
+        ctx.lineTo(px, py);
+        ctx.lineTo(pad.left, py);
+        ctx.stroke();
+        ctx.restore();
+
+        // Pulsing halo if out of limits
+        if (!isValid) {
+          const haloRadius = 10 + Math.sin(pulsePhase) * 5;
+          ctx.beginPath();
+          ctx.arc(px, py, haloRadius, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(220, 38, 38, 0.25)';
+          ctx.fill();
+        }
+
+        // Main Marker Dot
+        ctx.beginPath();
+        ctx.arc(px, py, 6.5, 0, Math.PI * 2);
+        ctx.fillStyle = isValid ? '#10b981' : '#ef4444';
+        ctx.fill();
+        ctx.lineWidth = 2.2;
+        ctx.strokeStyle = isValid ? '#064e3b' : '#7f1d1d';
+        ctx.stroke();
+
+        // Callout Label Box
+        const labelText = `(${toCg.toFixed(2)}", ${toWeight.toFixed(1)} lbs)`;
+        ctx.font = '700 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        const textW = ctx.measureText(labelText).width;
+        const boxW = textW + 14;
+        const boxH = 24;
+
+        let bx = px + 11;
+        let by = py - boxH - 8;
+        if (bx + boxW > pad.left + plotW - 4) bx = px - boxW - 11;
+        if (by < pad.top + 4) by = py + 10;
+
+        ctx.fillStyle = isValid ? '#065f46' : '#991b1b';
+        ctx.beginPath();
+        ctx.roundRect(bx, by, boxW, boxH, 6);
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(labelText, bx + boxW / 2, by + boxH / 2 + 0.5);
+
+        ctx.restore();
+      }
+
+      /* ========================================================================
+         6. EVENT LISTENERS
+         ======================================================================== */
+      elSelect.addEventListener('change', (e) => selectAircraft(e.target.value));
+
+      [inPic, inCop, inBag, inFuel, inLhr, inRhr, elCustomW, elCustomA].forEach((el) => {
+        el.addEventListener('input', recalculate);
+      });
+
+      document.getElementById('btnReset').addEventListener('click', () => {
+        inPic.value = 0;
+        inCop.value = 0;
+        inBag.value = 0;
+        inFuel.value = 0;
+        inLhr.value = 0;
+        inRhr.value = 0;
+        recalculate();
+      });
+
+      document.getElementById('btnPrint').addEventListener('click', () => {
+        window.print();
+      });
+
+      window.addEventListener('resize', drawGraph);
+
+      // Initialize on load
+      initAircraftUI();
+      selectAircraft('VT-DGA');
+    })();
+  </script>
+</body>
+</html>
