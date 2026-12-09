@@ -28,6 +28,9 @@ window.SITE = {
     { id:"loadtrim", show:true, label:"Load & Trim", href:"loadtrim.html",
       icon:"⚖", blurb:"PA-28 weight and balance calculator with live CG envelope graph. Print or save as PDF." },
 
+      { id:"PA-28-Cockpit", show:true, label:"PA-28-Cockpit", href:"cockpit_PA28.html",
+      icon:"✈", blurb:"PA-28-Cockpit." },
+
     { id:"games", show:true, label:"Games", href:"games.html",
       icon:"🎮", blurb:"Take a break. Play Akasa Sky Run and Akasa Air Race, and top the leaderboard." },
 
