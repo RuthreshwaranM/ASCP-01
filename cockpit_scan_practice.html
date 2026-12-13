@@ -1,0 +1,1426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Piper PA-28-181 Archer DX — G1000 Instrument Scan & Perceptual Learning Module</title>
+<style>
+  :root {
+    --bg-dark: #090d14;
+    --panel-bg: #111827;
+    --border-col: #263248;
+    --accent-cyan: #00e5ff;
+    --accent-blue: #2563eb;
+    --accent-green: #10b981;
+    --accent-amber: #f59e0b;
+    --accent-red: #ef4444;
+    --text-main: #f1f5f9;
+    --text-muted: #94a3b8;
+  }
+  * { box-sizing: border-box; user-select: none; }
+  body {
+    margin: 0;
+    background: var(--bg-dark);
+    color: var(--text-main);
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  /* Top Control Bar */
+  #topbar {
+    height: 50px;
+    background: var(--panel-bg);
+    border-bottom: 1px solid var(--border-col);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    gap: 10px;
+    z-index: 40;
+    flex-shrink: 0;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    font-size: 13.5px;
+    letter-spacing: 0.4px;
+    color: var(--accent-cyan);
+  }
+  .badge {
+    background: rgba(0, 229, 255, 0.14);
+    border: 1px solid rgba(0, 229, 255, 0.4);
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    color: #fff;
+  }
+  .controls-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  select.tb-select, button.tb-btn {
+    background: #1e293b;
+    color: #f8fafc;
+    border: 1px solid #334155;
+    border-radius: 6px;
+    padding: 6px 11px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  select.tb-select:hover, button.tb-btn:hover {
+    border-color: var(--accent-cyan);
+    background: #273549;
+  }
+  button.tb-btn.primary {
+    background: var(--accent-blue);
+    border-color: #3b82f6;
+    color: #fff;
+  }
+  button.tb-btn.primary:hover { background: #1d4ed8; }
+  .score-pill {
+    background: #0f172a;
+    border: 1px solid #334155;
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-family: monospace;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent-green);
+  }
+
+  /* Main Viewport */
+  #main-stage {
+    flex: 1;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #05070b;
+    overflow: hidden;
+  }
+
+  /* Cockpit Canvas (Renders Outside Windshield Horizon + Piper Glareshield + Live G5 + Live G1000 PFD) */
+  #cockpit-canvas {
+    width: 100%;
+    height: 100%;
+    max-width: 1520px;
+    max-height: 920px;
+    display: block;
+    background: #0b1120;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.85);
+  }
+
+  /* Scan Timer Progress Bar */
+  #timer-bar-wrap {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 6px;
+    background: rgba(255,255,255,0.1);
+    z-index: 25;
+    display: none;
+  }
+  #timer-bar-fill {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, #00e5ff, #3b82f6);
+    transition: width 0.05s linear;
+  }
+
+  /* Level Intro Splash Overlay (Matches Screenshot 2) */
+  #level-splash {
+    position: absolute;
+    inset: 0;
+    background: #030508;
+    z-index: 30;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 20px;
+  }
+  #level-splash h1 {
+    font-size: 46px;
+    margin: 0 0 10px 0;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    color: #ffffff;
+  }
+  #level-splash p {
+    font-size: 20px;
+    margin: 0;
+    color: #e2e8f0;
+    font-weight: 600;
+  }
+
+  /* Start Screen Overlay (Matches Screenshot 1) */
+  #start-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(7, 10, 17, 0.88);
+    backdrop-filter: blur(6px);
+    z-index: 35;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    text-align: center;
+  }
+  .start-card {
+    background: #111827;
+    border: 1px solid #334155;
+    border-radius: 14px;
+    padding: 28px 34px;
+    max-width: 660px;
+    box-shadow: 0 25px 60px rgba(0,0,0,0.9);
+  }
+  .start-card h2 {
+    margin: 0 0 8px 0;
+    font-size: 24px;
+    letter-spacing: 0.6px;
+    color: #fff;
+  }
+  .start-card p.sub {
+    margin: 0 0 20px 0;
+    font-size: 13.5px;
+    color: #94a3b8;
+    line-height: 1.55;
+  }
+  .setup-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 22px;
+    text-align: left;
+  }
+  .setup-box {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .setup-box label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--accent-cyan);
+    margin-bottom: 6px;
+  }
+  .setup-box select {
+    width: 100%;
+    background: #0f172a;
+    color: #fff;
+    border: 1px solid #475569;
+    padding: 7px 8px;
+    border-radius: 5px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  /* Question / Response Screen (Matches Screenshot 4) */
+  #question-screen {
+    position: absolute;
+    inset: 0;
+    background: #f8fafc;
+    color: #0f172a;
+    z-index: 32;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .q-topbar {
+    position: absolute;
+    top: 18px;
+    left: 24px;
+    right: 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 800;
+    font-size: 18px;
+    color: #0f172a;
+  }
+  .q-title {
+    font-size: 26px;
+    font-weight: 700;
+    color: #1e3a8a;
+    margin-bottom: 34px;
+    text-align: center;
+  }
+  .pill-row {
+    display: flex;
+    gap: 18px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 26px;
+  }
+  .ans-pill {
+    min-width: 155px;
+    padding: 12px 24px;
+    border-radius: 999px;
+    border: none;
+    background: #93afd1;
+    color: #f8fafc;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.14s ease;
+    box-shadow: 0 2px 6px rgba(15,23,42,0.12);
+  }
+  .ans-pill:hover {
+    background: #648dc0;
+    transform: translateY(-1px);
+  }
+  .ans-pill.selected {
+    background: #1d4ed8;
+    color: #ffffff;
+    box-shadow: 0 4px 14px rgba(29, 78, 216, 0.4);
+  }
+  .ans-pill.idk-btn {
+    background: #808080;
+    min-width: 175px;
+    margin-top: 8px;
+  }
+  .ans-pill.idk-btn:hover { background: #666666; }
+
+  .action-row {
+    margin-top: 24px;
+    display: flex;
+    gap: 14px;
+    align-items: center;
+  }
+  .submit-btn {
+    background: #0f172a;
+    color: #fff;
+    border: none;
+    padding: 12px 30px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .submit-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  /* Feedback Debrief Box after answering */
+  #feedback-banner {
+    margin-top: 22px;
+    max-width: 680px;
+    width: 100%;
+    border-radius: 10px;
+    padding: 16px 20px;
+    display: none;
+    text-align: left;
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  #feedback-banner.correct {
+    background: #dcfce7;
+    border: 2px solid #16a34a;
+    color: #14532d;
+  }
+  #feedback-banner.wrong {
+    background: #fee2e2;
+    border: 2px solid #dc2626;
+    color: #7f1d1d;
+  }
+  .fb-header {
+    font-size: 17px;
+    font-weight: 800;
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .next-btn {
+    background: #1d4ed8;
+    color: #fff;
+    border: none;
+    padding: 9px 20px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<!-- TOP TOOLBAR -->
+<div id="topbar">
+  <div class="brand">
+    <span>✈️ PA-28-181 ARCHER DX — INSTRUMENT SCAN TRAINER</span>
+    <span class="badge">VT-CHR • G1000 NXi + Outside Horizon</span>
+  </div>
+
+  <div class="controls-row">
+    <select id="level-select" class="tb-select" onchange="changeSettings()">
+      <option value="1">Level 1: Basic Flight Conditions (No Failures)</option>
+      <option value="2">Level 2: Cross-Check Traps &amp; Trends (Altimeter vs VSI)</option>
+      <option value="3">Level 3: Partial Panel &amp; G1000 Failure Flags (Red X + G5)</option>
+    </select>
+
+    <select id="duration-select" class="tb-select" onchange="changeSettings()">
+      <option value="5">Scan Time: 5.0 sec</option>
+      <option value="4" selected>Scan Time: 4.0 sec</option>
+      <option value="3">Scan Time: 3.0 sec</option>
+      <option value="2">Scan Time: 2.0 sec (Pro)</option>
+    </select>
+
+    <select id="view-select" class="tb-select" onchange="changeSettings()">
+      <option value="cockpit" selected>View: Piper Cockpit + Outside Horizon + G1000</option>
+      <option value="pfd_only">View: Close-Up G1000 PFD Only</option>
+    </select>
+
+    <button class="tb-btn primary" onclick="startSession()">▶ Start / Next Scan</button>
+    <div class="score-pill" id="top-score">Score: 0 / 0</div>
+  </div>
+</div>
+
+<!-- MAIN STAGE -->
+<div id="main-stage">
+  <div id="timer-bar-wrap"><div id="timer-bar-fill"></div></div>
+
+  <!-- Live Piper Cockpit + Outside Horizon + G5 + G1000 PFD Canvas -->
+  <canvas id="cockpit-canvas" width="1520" height="900"></canvas>
+
+  <!-- Start Splash Card -->
+  <div id="start-overlay">
+    <div class="start-card">
+      <h2>PERCEPTUAL LEARNING MODULE</h2>
+      <p class="sub">
+        Train rapid instrument cross-checking inside the <b>Piper PA-28-181 Archer DX (VT-CHR)</b> cockpit.<br>
+        Scan the <b>outside windshield horizon</b>, <b>G1000 NXi PFD</b> (attitude, rolling airspeed/altimeter tapes, 6-sec trend vectors, VSI, HSI), and <b>Garmin G5 standby</b> before the timer expires—then identify the exact flight condition.
+      </p>
+      <div class="setup-grid">
+        <div class="setup-box">
+          <label>Training Level</label>
+          <select id="modal-level" onchange="syncSetupSelects(true)">
+            <option value="1">Level 1 — Basic Flight Conditions (No Failures)</option>
+            <option value="2">Level 2 — Subtle Cross-Check &amp; Trend Traps</option>
+            <option value="3">Level 3 — Partial Panel &amp; G1000 Failure Flags</option>
+          </select>
+        </div>
+        <div class="setup-box">
+          <label>Flash Scan Duration</label>
+          <select id="modal-duration" onchange="syncSetupSelects(true)">
+            <option value="5">5 Seconds (Beginner)</option>
+            <option value="4" selected>4 Seconds (Standard)</option>
+            <option value="3">3 Seconds (Intermediate)</option>
+            <option value="2">2 Seconds (Checkride)</option>
+          </select>
+        </div>
+      </div>
+      <button class="tb-btn primary" style="padding: 12px 32px; font-size: 15px;" onclick="startSession()">
+        🚀 Start Instrument Scan Drill
+      </button>
+    </div>
+  </div>
+
+  <!-- Level Interstitial Screen (Matches Image 2) -->
+  <div id="level-splash">
+    <h1 id="splash-title">Level 1</h1>
+    <p id="splash-sub">Basic Flight Conditions (no failures)</p>
+  </div>
+
+  <!-- Question Prompt Screen (Matches Image 4) -->
+  <div id="question-screen">
+    <div class="q-topbar">
+      <span id="q-round-label">Scenario 1 • Level 1</span>
+      <span id="q-score-label">Score: 0</span>
+    </div>
+
+    <div class="q-title">What was the flight condition?</div>
+
+    <!-- Lateral / Bank Selection -->
+    <div class="pill-row" id="bank-options">
+      <button class="ans-pill" data-val="Left" onclick="selectBank('Left', this)">Left</button>
+      <button class="ans-pill" data-val="Straight" onclick="selectBank('Straight', this)">Straight</button>
+      <button class="ans-pill" data-val="Right" onclick="selectBank('Right', this)">Right</button>
+    </div>
+
+    <!-- Vertical / Pitch-Trend Selection -->
+    <div class="pill-row" id="vert-options">
+      <button class="ans-pill" data-val="Climb" onclick="selectVert('Climb', this)">Climb</button>
+      <button class="ans-pill" data-val="Level" onclick="selectVert('Level', this)">Level</button>
+      <button class="ans-pill" data-val="Descent" onclick="selectVert('Descent', this)">Descent</button>
+      <button class="ans-pill" data-val="Spin" onclick="selectVert('Spin', this)">Spin</button>
+    </div>
+
+    <button class="ans-pill idk-btn" onclick="submitIdk()">I Don't Know</button>
+
+    <div class="action-row" id="submit-row">
+      <button class="submit-btn" id="btn-submit" disabled onclick="submitAnswer()">Confirm Indication ✓</button>
+    </div>
+
+    <!-- Debrief & Next Button -->
+    <div id="feedback-banner">
+      <div class="fb-header">
+        <span id="fb-status">Correct!</span>
+        <button class="next-btn" onclick="nextScenario()">Next Indication →</button>
+      </div>
+      <div id="fb-details"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================================
+   1. SCENARIO GENERATOR (LEVELS 1, 2 & 3 — WITH LIVE ANIMATED RATES)
+   ============================================================================ */
+const state = {
+  level: 1,
+  scanDuration: 4,
+  viewMode: 'cockpit', // 'cockpit' or 'pfd_only'
+  phase: 'IDLE',       // IDLE, SPLASH, SCANNING, QUESTION, FEEDBACK
+  score: 0,
+  attempts: 0,
+  round: 0,
+  scanElapsed: 0,
+
+  // Active Scenario Telemetry (animated continuously during scan!)
+  scenario: null,
+  ias: 110,
+  iasRate: 0,
+  altitude: 3500,
+  vsi: 0,
+  altDrumRate: 0,      // Actual altitude tape rate (can differ from VSI in Level 2/3!)
+  pitch: 0,
+  roll: 0,
+  heading: 340,
+  turnRate: 0,
+  slipOffset: 0,
+
+  // Failure flags for Level 3
+  failAttitude: false,
+  failAirspeed: false,
+  failAltitude: false,
+  failHeading: false,
+  failVsi: false,
+
+  // User Answers
+  chosenBank: null,
+  chosenVert: null
+};
+
+const LEVEL_INFO = {
+  1: { title: 'Level 1', sub: 'Basic Flight Conditions (no failures)' },
+  2: { title: 'Level 2', sub: 'Subtle Cross-Check & Trend Traps (Altimeter vs. Attitude/VSI)' },
+  3: { title: 'Level 3', sub: 'Partial Panel & G1000 Failure Flags (Cross-Check with G5 Standby)' }
+};
+
+function syncSetupSelects(fromModal) {
+  if (fromModal) {
+    document.getElementById('level-select').value = document.getElementById('modal-level').value;
+    document.getElementById('duration-select').value = document.getElementById('modal-duration').value;
+  } else {
+    document.getElementById('modal-level').value = document.getElementById('level-select').value;
+    document.getElementById('modal-duration').value = document.getElementById('duration-select').value;
+  }
+  state.level = Number(document.getElementById('level-select').value);
+  state.scanDuration = Number(document.getElementById('duration-select').value);
+  state.viewMode = document.getElementById('view-select').value;
+}
+
+function changeSettings() {
+  syncSetupSelects(false);
+}
+
+function randChoice(arr) {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+function randBetween(min, max) {
+  return min + Math.random() * (max - min);
+}
+
+function generateScenario(level) {
+  const banks = ['Left', 'Straight', 'Right'];
+  const verts = level === 1 ? ['Climb', 'Level', 'Descent', 'Spin'] : ['Climb', 'Level', 'Descent'];
+
+  const bank = randChoice(banks);
+  const vert = randChoice(verts);
+
+  // Base parameters
+  let pitch = 0, roll = 0, ias = Math.round(randBetween(82, 122)), iasRate = 0;
+  let alt = Math.round(randBetween(2200, 6500) / 20) * 20;
+  let vsi = 0, altDrumRate = 0, turnRate = 0, slipOffset = 0;
+  let failAtt = false, failAs = false, failAlt = false, failHdg = false, failVsi = false;
+  let note = '';
+
+  // Roll setup
+  if (bank === 'Straight') {
+    roll = 0;
+    turnRate = 0;
+  } else if (bank === 'Left') {
+    roll = -Math.round(randBetween(14, 28));
+    turnRate = -3.0;
+  } else {
+    roll = Math.round(randBetween(14, 28));
+    turnRate = 3.0;
+  }
+
+  // Vertical setup
+  if (vert === 'Spin') {
+    const dir = bank === 'Right' ? 1 : -1;
+    const actualBank = dir === 1 ? 'Right' : 'Left';
+    pitch = -Math.round(randBetween(24, 34));
+    roll = dir * Math.round(randBetween(48, 62));
+    ias = Math.round(randBetween(52, 64));
+    iasRate = 1.2;
+    vsi = -Math.round(randBetween(1600, 2000) / 100) * 100;
+    altDrumRate = vsi;
+    turnRate = dir * 18;
+    slipOffset = dir * 12;
+    return {
+      bank: actualBank, vert: 'Spin',
+      pitch, roll, ias, iasRate, alt, vsi, altDrumRate, turnRate, slipOffset,
+      failAtt, failAs, failAlt, failHdg, failVsi,
+      note: `High bank (${Math.abs(roll)}° ${actualBank}), steep nose-down pitch (${pitch}°), rapid compass spin, low airspeed (${ias} kt), and rapid altitude loss (${vsi} fpm).`
+    };
+  }
+
+  if (vert === 'Climb') {
+    pitch = Math.round(randBetween(5, 9));
+    vsi = Math.round(randBetween(500, 850) / 50) * 50;
+    altDrumRate = vsi;
+    ias = Math.round(randBetween(74, 88));
+    iasRate = -0.6;
+  } else if (vert === 'Descent') {
+    pitch = -Math.round(randBetween(4, 7));
+    vsi = -Math.round(randBetween(500, 850) / 50) * 50;
+    altDrumRate = vsi;
+    ias = Math.round(randBetween(105, 126));
+    iasRate = 0.8;
+  } else {
+    pitch = 0;
+    vsi = 0;
+    altDrumRate = 0;
+  }
+
+  // LEVEL 2: Subtle Cross-Check Traps (e.g. Level pitch/VSI lag while Altimeter tape is climbing/descending!)
+  if (level === 2) {
+    const trapType = randChoice(['ALT_TREND_TRAP', 'VSI_LAG_TRAP', 'SMALL_BANK_TRAP']);
+    if (trapType === 'ALT_TREND_TRAP' && vert !== 'Level') {
+      // Just like screenshot 3: pitch looks near 0° or VSI lags, but Altimeter drum & magenta trend vector clearly climb/descend!
+      pitch = vert === 'Climb' ? 1.5 : -1.5;
+      vsi = vert === 'Climb' ? -200 : 200; // Lagging/misleading VSI
+      altDrumRate = vert === 'Climb' ? 650 : -650;
+      note = `Cross-check trap: Pitch was subtle (${pitch > 0 ? '+' : ''}${pitch}°) and VSI lagged (${vsi} fpm), but the Altimeter tape & magenta 6-sec trend vector clearly showed a ${vert.toUpperCase()} (${altDrumRate > 0 ? '+' : ''}${altDrumRate} fpm).`;
+    } else if (trapType === 'SMALL_BANK_TRAP' && bank !== 'Straight') {
+      roll = bank === 'Left' ? -8 : 8;
+      turnRate = bank === 'Left' ? -1.8 : 1.8;
+      note = `Subtle ${bank} bank (${Math.abs(roll)}°) confirmed by the roll pointer, outside horizon tilt, and magenta HSI turn-rate trend vector.`;
+    }
+  }
+
+  // LEVEL 3: Partial Panel / G1000 Failure Flags (Forces scan of remaining tapes + Garmin G5)
+  if (level === 3) {
+    const failureMode = randChoice(['ATT_FAIL', 'ADC_FAIL', 'MAG_FAIL']);
+    if (failureMode === 'ATT_FAIL') {
+      failAtt = true;
+      note = `PFD Attitude failed (Red X): Cross-check Altimeter/VSI (${vert}), HSI Turn Rate (${bank}), and the Garmin G5 standby attitude indicator.`;
+    } else if (failureMode === 'ADC_FAIL') {
+      failAs = true; failAlt = true; failVsi = true;
+      note = `Air Data Computer (ADC) failed (Red X on IAS/ALT/VSI): Pitch attitude (${pitch > 0 ? '+' : ''}${pitch}°), outside horizon, and G5 standby confirm ${bank} & ${vert}.`;
+    } else if (failureMode === 'MAG_FAIL') {
+      failHdg = true;
+      note = `Magnetometer failed (Red X on HSI Heading): Roll pointer (${roll}°), outside horizon, and G5 standby confirm ${bank} bank & ${vert}.`;
+    }
+  }
+
+  if (!note) {
+    note = `Outside horizon + PFD Attitude (${pitch > 0 ? '+' : ''}${pitch}° pitch, ${Math.abs(roll)}° ${bank} bank), Altimeter (${altDrumRate > 0 ? '+' : ''}${altDrumRate} fpm), and HSI heading rotation confirm ${bank} & ${vert}.`;
+  }
+
+  return {
+    bank, vert, pitch, roll, ias, iasRate, alt, vsi, altDrumRate, turnRate, slipOffset,
+    failAtt, failAs, failAlt, failHdg, failVsi, note
+  };
+}
+
+/* ============================================================================
+   2. SESSION FLOW CONTROLLER (SPLASH -> TIMED SCAN -> QUESTION -> DEBRIEF)
+   ============================================================================ */
+let splashTimeout = null;
+
+function startSession() {
+  syncSetupSelects(false);
+  document.getElementById('start-overlay').style.display = 'none';
+  document.getElementById('question-screen').style.display = 'none';
+
+  // Show Level Splash screen (Image 2 style) for 1.4 seconds
+  const splash = document.getElementById('level-splash');
+  document.getElementById('splash-title').textContent = LEVEL_INFO[state.level].title;
+  document.getElementById('splash-sub').textContent = LEVEL_INFO[state.level].sub;
+  splash.style.display = 'flex';
+  state.phase = 'SPLASH';
+
+  clearTimeout(splashTimeout);
+  splashTimeout = setTimeout(() => {
+    splash.style.display = 'none';
+    beginScanRound();
+  }, 1400);
+}
+
+function beginScanRound() {
+  state.round += 1;
+  state.scenario = generateScenario(state.level);
+  const sc = state.scenario;
+
+  // Load initial telemetry values so tapes animate smoothly during the 3-4 sec scan
+  state.pitch = sc.pitch;
+  state.roll = sc.roll;
+  state.ias = sc.ias;
+  state.iasRate = sc.iasRate;
+  state.altitude = sc.alt;
+  state.vsi = sc.vsi;
+  state.altDrumRate = sc.altDrumRate;
+  state.turnRate = sc.turnRate;
+  state.slipOffset = sc.slipOffset;
+  state.heading = Math.floor(Math.random() * 360);
+
+  state.failAttitude = sc.failAtt;
+  state.failAirspeed = sc.failAs;
+  state.failAltitude = sc.failAlt;
+  state.failHeading = sc.failHdg;
+  state.failVsi = sc.failVsi;
+
+  state.chosenBank = null;
+  state.chosenVert = null;
+  state.scanElapsed = 0;
+  state.phase = 'SCANNING';
+
+  document.getElementById('question-screen').style.display = 'none';
+  document.getElementById('feedback-banner').style.display = 'none';
+  document.getElementById('timer-bar-wrap').style.display = 'block';
+  document.getElementById('timer-bar-fill').style.width = '100%';
+}
+
+function endScanAndShowQuestion() {
+  state.phase = 'QUESTION';
+  document.getElementById('timer-bar-wrap').style.display = 'none';
+
+  // Reset buttons
+  document.querySelectorAll('.ans-pill').forEach(b => b.classList.remove('selected'));
+  document.getElementById('btn-submit').disabled = true;
+  document.getElementById('submit-row').style.display = 'flex';
+  document.getElementById('feedback-banner').style.display = 'none';
+
+  document.getElementById('q-round-label').textContent = `Scan #${state.round} • Level ${state.level}`;
+  document.getElementById('q-score-label').textContent = `Score: ${state.score} / ${state.attempts}`;
+  document.getElementById('question-screen').style.display = 'flex';
+}
+
+function selectBank(val, btnEl) {
+  if (state.phase !== 'QUESTION') return;
+  state.chosenBank = val;
+  document.querySelectorAll('#bank-options .ans-pill').forEach(b => b.classList.remove('selected'));
+  btnEl.classList.add('selected');
+  checkReadyToSubmit();
+}
+
+function selectVert(val, btnEl) {
+  if (state.phase !== 'QUESTION') return;
+  state.chosenVert = val;
+  document.querySelectorAll('#vert-options .ans-pill').forEach(b => b.classList.remove('selected'));
+  btnEl.classList.add('selected');
+  checkReadyToSubmit();
+}
+
+function checkReadyToSubmit() {
+  document.getElementById('btn-submit').disabled = !(state.chosenBank && state.chosenVert);
+}
+
+function submitAnswer() {
+  if (state.phase !== 'QUESTION' || !state.chosenBank || !state.chosenVert) return;
+  state.phase = 'FEEDBACK';
+  state.attempts += 1;
+
+  const sc = state.scenario;
+  const isCorrect = (state.chosenBank === sc.bank) && (state.chosenVert === sc.vert);
+  if (isCorrect) state.score += 1;
+
+  showFeedback(isCorrect, false);
+}
+
+function submitIdk() {
+  if (state.phase !== 'QUESTION') return;
+  state.phase = 'FEEDBACK';
+  state.attempts += 1;
+  showFeedback(false, true);
+}
+
+function showFeedback(isCorrect, wasIdk) {
+  document.getElementById('submit-row').style.display = 'none';
+  const fb = document.getElementById('feedback-banner');
+  fb.className = isCorrect ? 'correct' : 'wrong';
+  fb.style.display = 'block';
+
+  const sc = state.scenario;
+  const statusEl = document.getElementById('fb-status');
+  if (isCorrect) {
+    statusEl.textContent = `✅ Correct! — ${sc.bank} & ${sc.vert}`;
+  } else if (wasIdk) {
+    statusEl.textContent = `ℹ️ Answer: ${sc.bank} & ${sc.vert}`;
+  } else {
+    statusEl.textContent = `❌ You selected ${state.chosenBank} & ${state.chosenVert} — Actual: ${sc.bank} & ${sc.vert}`;
+  }
+
+  document.getElementById('fb-details').innerHTML = `<b>Scan Breakdown:</b> ${sc.note}`;
+  document.getElementById('q-score-label').textContent = `Score: ${state.score} / ${state.attempts}`;
+  document.getElementById('top-score').textContent = `Score: ${state.score} / ${state.attempts}`;
+}
+
+function nextScenario() {
+  beginScanRound();
+}
+
+/* ============================================================================
+   3. REAL-TIME ANIMATION LOOP (CLIMBING ALTIMETER DRUM, AIRSPEED, HEADING)
+   ============================================================================ */
+function updatePhysics(dt) {
+  if (state.phase !== 'SCANNING' && state.phase !== 'IDLE') return;
+
+  if (state.phase === 'IDLE') {
+    // Gentle demo motion behind start card
+    const t = performance.now() / 1000;
+    state.roll = Math.sin(t * 0.7) * 12;
+    state.pitch = Math.cos(t * 0.5) * 4;
+    state.altitude += 4.5 * dt;
+    state.heading = (state.heading + 2.5 * dt) % 360;
+    return;
+  }
+
+  state.scanElapsed += dt;
+  const pctLeft = Math.max(0, 1 - (state.scanElapsed / state.scanDuration));
+  document.getElementById('timer-bar-fill').style.width = (pctLeft * 100) + '%';
+
+  // Animate tapes smoothly in real time (so you literally see altitude climbing/descending!)
+  state.altitude += (state.altDrumRate / 60) * dt;
+  state.ias = Math.max(40, Math.min(165, state.ias + state.iasRate * dt));
+  state.heading = (state.heading + state.turnRate * dt + 360) % 360;
+
+  if (state.scanElapsed >= state.scanDuration) {
+    endScanAndShowQuestion();
+  }
+}
+
+/* ============================================================================
+   4. RENDERER: OUTSIDE PIPER HORIZON + ARCHER DX GLAARESHIELD + G5 + G1000 PFD
+   ============================================================================ */
+function renderScene() {
+  const cvs = document.getElementById('cockpit-canvas');
+  const ctx = cvs.getContext('2d');
+  const W = cvs.width, H = cvs.height;
+
+  ctx.fillStyle = '#070b12';
+  ctx.fillRect(0, 0, W, H);
+
+  if (state.viewMode === 'pfd_only') {
+    // Full-screen PFD view (matches Image 1 / Image 3 framing)
+    drawG1000PFD(ctx, 180, 35, W - 360, H - 70);
+    return;
+  }
+
+  // 1. LIVE OUTSIDE WINDSHIELD HORIZON (Upper 42% of screen — matches real Piper sight picture!)
+  drawOutsideWindshieldHorizon(ctx, W, H);
+
+  // 2. PIPER PA-28-181 ARCHER DX WINDSHIELD PILLARS, COMPASS & GLARESHIELD
+  drawPiperCockpitFrame(ctx, W, H);
+
+  // 3. GARMIN G5 ELECTRONIC STANDBY INSTRUMENT (Left of PFD)
+  drawGarminG5(ctx, 155, 505, 155, 175);
+
+  // 4. GARMIN G1000 NXi PFD (GDU 1050 — Center-Right Primary Scan Focus)
+  drawG1000PFD(ctx, 355, 395, 760, 485);
+
+  // 5. GMA 1347 AUDIO PANEL STRIP & MFD EDGE (Right side for authentic cockpit context)
+  drawRightPanelContext(ctx, 1135, 395, 255, 485);
+}
+
+function drawOutsideWindshieldHorizon(ctx, W, H) {
+  const winH = H * 0.44;
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, 0, W, winH);
+  ctx.clip();
+
+  const cx = W * 0.5;
+  const cy = winH * 0.62;
+
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(-state.roll * Math.PI / 180);
+  const pOff = state.pitch * 8.5;
+
+  // Sky gradient
+  const skyGrad = ctx.createLinearGradient(0, -H, 0, pOff);
+  skyGrad.addColorStop(0, '#1e40af');
+  skyGrad.addColorStop(1, '#93c5fd');
+  ctx.fillStyle = skyGrad;
+  ctx.fillRect(-W * 1.5, -H * 1.5, W * 3, H * 1.5 + pOff);
+
+  // Ground terrain gradient
+  const gndGrad = ctx.createLinearGradient(0, pOff, 0, H);
+  gndGrad.addColorStop(0, '#4d5d3b');
+  gndGrad.addColorStop(1, '#26301c');
+  ctx.fillStyle = gndGrad;
+  ctx.fillRect(-W * 1.5, pOff, W * 3, H * 1.5);
+
+  // Horizon line & distant runway/field lines
+  ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(-W * 1.5, pOff);
+  ctx.lineTo(W * 1.5, pOff);
+  ctx.stroke();
+
+  // Perspective ground grid lines so lateral/vertical motion feels alive
+  ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+  ctx.lineWidth = 1.5;
+  for (let i = -6; i <= 6; i++) {
+    ctx.beginPath();
+    ctx.moveTo(i * 110, pOff);
+    ctx.lineTo(i * 340, pOff + 420);
+    ctx.stroke();
+  }
+  ctx.restore();
+  ctx.restore();
+}
+
+function drawPiperCockpitFrame(ctx, W, H) {
+  // Left & Right White Cabin Pillars
+  ctx.fillStyle = '#d6d3cb';
+  ctx.beginPath();
+  ctx.moveTo(0, 0); ctx.lineTo(135, 0); ctx.lineTo(95, 390); ctx.lineTo(0, 410);
+  ctx.closePath(); ctx.fill();
+
+  ctx.beginPath();
+  ctx.moveTo(W, 0); ctx.lineTo(W - 135, 0); ctx.lineTo(W - 95, 390); ctx.lineTo(W, 410);
+  ctx.closePath(); ctx.fill();
+
+  // Center Windshield Divider Post + Standby Magnetic Compass
+  ctx.fillStyle = '#1e242d';
+  ctx.fillRect(W * 0.5 - 14, 0, 28, 365);
+
+  ctx.fillStyle = '#11161f';
+  ctx.strokeStyle = '#475569';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(W * 0.5 - 38, 125, 76, 56, 10);
+  ctx.fill(); ctx.stroke();
+
+  ctx.fillStyle = '#f8fafc';
+  ctx.font = 'bold 15px monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText(String(Math.round(state.heading)).padStart(3, '0') + '°', W * 0.5, 158);
+  ctx.textAlign = 'left';
+
+  // Curved Black Glareshield & Instrument Panel Deck
+  ctx.fillStyle = '#141820';
+  ctx.beginPath();
+  ctx.moveTo(40, 395);
+  ctx.quadraticCurveTo(W * 0.5, 325, W - 40, 395);
+  ctx.lineTo(W - 20, H);
+  ctx.lineTo(20, H);
+  ctx.closePath();
+  ctx.fill();
+
+  // Glareshield Lip Highlight
+  ctx.strokeStyle = '#2d3646';
+  ctx.lineWidth = 10;
+  ctx.beginPath();
+  ctx.moveTo(45, 395);
+  ctx.quadraticCurveTo(W * 0.5, 325, W - 45, 395);
+  ctx.stroke();
+
+  // VT-CHR Registration Placard & Red NO SMOKING Placard
+  ctx.fillStyle = '#0f172a';
+  ctx.strokeStyle = '#94a3b8';
+  ctx.lineWidth = 1.5;
+  ctx.fillRect(420, 362, 92, 22);
+  ctx.strokeRect(420, 362, 92, 22);
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 13px monospace';
+  ctx.fillText('VT-CHR', 441, 377);
+
+  ctx.fillStyle = '#dc2626';
+  ctx.fillRect(735, 360, 175, 22);
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 13px sans-serif';
+  ctx.fillText('NO SMOKING', 780, 376);
+}
+
+function drawGarminG5(ctx, x, y, w, h) {
+  // Bezel
+  ctx.fillStyle = '#1b202b';
+  ctx.strokeStyle = '#3b4559';
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.roundRect(x - 10, y - 10, w + 20, h + 20, 8); ctx.fill(); ctx.stroke();
+
+  ctx.save();
+  ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+
+  const cx = x + w * 0.5, cy = y + h * 0.45;
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(-state.roll * Math.PI / 180);
+  const pOff = state.pitch * 3.0;
+  ctx.fillStyle = '#1d6fc2'; ctx.fillRect(-w, -h + pOff, w * 2, h);
+  ctx.fillStyle = '#6b4423'; ctx.fillRect(-w, pOff, w * 2, h);
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(-w, pOff); ctx.lineTo(w, pOff); ctx.stroke();
+  ctx.restore();
+
+  // Yellow G5 wings
+  ctx.strokeStyle = '#facc15'; ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(x + 32, cy); ctx.lineTo(x + 56, cy);
+  ctx.moveTo(x + w - 56, cy); ctx.lineTo(x + w - 32, cy);
+  ctx.stroke();
+
+  // IAS & ALT Readout Boxes
+  ctx.fillStyle = 'rgba(0,0,0,0.82)';
+  ctx.fillRect(x + 4, cy - 14, 38, 28);
+  ctx.fillRect(x + w - 48, cy - 14, 44, 28);
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 13px monospace';
+  ctx.fillText(Math.round(state.ias), x + 9, cy + 5);
+  ctx.fillText(Math.round(state.altitude), x + w - 44, cy + 5);
+
+  // Bottom Heading Box
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(x, y + h - 26, w, 26);
+  ctx.fillStyle = '#00e5ff'; ctx.font = 'bold 13px monospace'; ctx.textAlign = 'center';
+  ctx.fillText(String(Math.round(state.heading)).padStart(3, '0') + '°', cx, y + h - 8);
+  ctx.textAlign = 'left';
+
+  ctx.restore();
+}
+
+function drawRightPanelContext(ctx, x, y, w, h) {
+  // GMA 1347 Audio Panel Strip
+  ctx.fillStyle = '#181d27';
+  ctx.strokeStyle = '#334155';
+  ctx.lineWidth = 2;
+  ctx.fillRect(x, y, 64, h);
+  ctx.strokeRect(x, y, 64, h);
+
+  for (let row = 0; row < 10; row++) {
+    for (let col = 0; col < 2; col++) {
+      const bx = x + 8 + col * 26;
+      const by = y + 18 + row * 38;
+      ctx.fillStyle = '#0f131a';
+      ctx.fillRect(bx, by, 22, 18);
+      if ((row === 0 && col === 0) || (row === 0 && col === 1) || (row === 4 && col === 1)) {
+        ctx.fillStyle = '#00e676';
+        ctx.fillRect(bx + 6, by - 4, 10, 3);
+      }
+    }
+  }
+  // Red DISPLAY BACKUP button
+  ctx.fillStyle = '#dc2626';
+  ctx.beginPath(); ctx.arc(x + 32, y + h - 32, 13, 0, Math.PI * 2); ctx.fill();
+
+  // MFD Left Bezel & EIS Preview Strip
+  const mx = x + 78;
+  ctx.fillStyle = '#181d27';
+  ctx.fillRect(mx, y, w - 78, h);
+  ctx.strokeRect(mx, y, w - 78, h);
+
+  ctx.fillStyle = '#05080e';
+  ctx.fillRect(mx + 26, y + 14, w - 108, h - 42);
+  ctx.fillStyle = '#00e676';
+  ctx.font = 'bold 12px monospace';
+  ctx.fillText('TAE 125 EIS', mx + 36, y + 36);
+  ctx.fillStyle = '#fff';
+  ctx.fillText('LOAD:  72%', mx + 36, y + 66);
+  ctx.fillText('RPM:  2150', mx + 36, y + 92);
+  ctx.fillText('OIL:   4.4B', mx + 36, y + 118);
+  ctx.fillText('COOL:  82°C', mx + 36, y + 144);
+  ctx.fillText('VOLT: 28.5V', mx + 36, y + 170);
+}
+
+/* ============================================================================
+   5. GARMIN G1000 NXi PFD RENDERER (WITH ANIMATED ROLLING TAPES & RED-X FLAGS)
+   ============================================================================ */
+function drawG1000PFD(ctx, x, y, w, h) {
+  // Bezel Frame
+  ctx.fillStyle = '#181d27';
+  ctx.strokeStyle = '#3b4559';
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.roundRect(x - 28, y - 14, w + 56, h + 38, 8); ctx.fill(); ctx.stroke();
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(x, y, w, h);
+  ctx.clip();
+
+  const cx = x + w * 0.50;
+  const cy = y + h * 0.42;
+
+  // 1. Attitude Horizon (Blue Sky / Brown Ground)
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(-state.roll * Math.PI / 180);
+  const pitchScale = h * 0.0115;
+  const pOff = state.pitch * pitchScale;
+
+  ctx.fillStyle = '#2574c4';
+  ctx.fillRect(-w * 1.5, -h * 1.5, w * 3, h * 1.5 + pOff);
+  ctx.fillStyle = '#6b421c';
+  ctx.fillRect(-w * 1.5, pOff, w * 3, h * 1.5);
+
+  // Horizon line
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.moveTo(-w * 1.5, pOff); ctx.lineTo(w * 1.5, pOff); ctx.stroke();
+
+  // Pitch Ladder (±10, ±20, 2.5° ticks)
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 14px sans-serif';
+  ctx.textAlign = 'center';
+  for (let deg = -30; deg <= 30; deg += 2.5) {
+    if (deg === 0) continue;
+    const py = pOff - deg * pitchScale;
+    const hw = (deg % 10 === 0) ? 46 : ((deg % 5 === 0) ? 24 : 12);
+    ctx.lineWidth = (deg % 10 === 0) ? 2 : 1.3;
+    ctx.beginPath(); ctx.moveTo(-hw, py); ctx.lineTo(hw, py); ctx.stroke();
+    if (deg % 10 === 0) {
+      ctx.fillText(Math.abs(deg), -hw - 16, py + 5);
+      ctx.fillText(Math.abs(deg), hw + 16, py + 5);
+    }
+  }
+  ctx.restore();
+
+  // Roll Scale Arc & Ticks
+  const rRad = h * 0.25;
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(cx, cy, rRad, (-150 * Math.PI / 180), (-30 * Math.PI / 180));
+  ctx.stroke();
+  [-60, -45, -30, -20, -10, 0, 10, 20, 30, 45, 60].forEach(ang => {
+    const a = (ang - 90) * Math.PI / 180;
+    const len = (ang % 30 === 0) ? 13 : 7;
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(a) * rRad, cy + Math.sin(a) * rRad);
+    ctx.lineTo(cx + Math.cos(a) * (rRad + len), cy + Math.sin(a) * (rRad + len));
+    ctx.stroke();
+  });
+
+  // Zero roll inverted white triangle
+  ctx.fillStyle = '#fff';
+  ctx.beginPath();
+  ctx.moveTo(cx, cy - rRad);
+  ctx.lineTo(cx - 7, cy - rRad - 12);
+  ctx.lineTo(cx + 7, cy - rRad - 12);
+  ctx.closePath(); ctx.fill();
+
+  // Moving Roll Triangle + Slip/Skid Bar
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(-state.roll * Math.PI / 180);
+  ctx.fillStyle = '#fff';
+  ctx.beginPath();
+  ctx.moveTo(0, -rRad + 2);
+  ctx.lineTo(-7, -rRad + 14);
+  ctx.lineTo(7, -rRad + 14);
+  ctx.closePath(); ctx.fill();
+  ctx.fillRect(-9 + state.slipOffset, -rRad + 17, 18, 4);
+  ctx.restore();
+
+  // Single-Cue Yellow Aircraft Symbol
+  ctx.fillStyle = '#facc15';
+  ctx.strokeStyle = '#000';
+  ctx.lineWidth = 1.5;
+  ctx.fillRect(cx - 115, cy - 3, 38, 6); ctx.strokeRect(cx - 115, cy - 3, 38, 6);
+  ctx.fillRect(cx + 77, cy - 3, 38, 6);  ctx.strokeRect(cx + 77, cy - 3, 38, 6);
+  ctx.beginPath();
+  ctx.moveTo(cx, cy); ctx.lineTo(cx - 52, cy + 16); ctx.lineTo(cx - 34, cy + 16);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(cx, cy); ctx.lineTo(cx + 52, cy + 16); ctx.lineTo(cx + 34, cy + 16);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+
+  // Attitude Red-X Flag if failed in Level 3
+  if (state.failAttitude) {
+    drawRedXBox(ctx, cx - 120, cy - 110, 240, 210, 'ATTITUDE FAIL');
+  }
+
+  // 2. Top NAV / COM Bar
+  ctx.fillStyle = '#090d16';
+  ctx.fillRect(x, y, w, 34);
+  ctx.fillStyle = '#00e676';
+  ctx.font = 'bold 13px monospace';
+  ctx.fillText('NAV1 113.90 BVR', x + 10, y + 22);
+  ctx.fillStyle = '#e040fb';
+  ctx.fillText('GPS ENR  DTK 340°', cx - 65, y + 22);
+  ctx.fillStyle = '#00e676';
+  ctx.textAlign = 'right';
+  ctx.fillText('COM1 118.100', x + w - 10, y + 22);
+  ctx.textAlign = 'left';
+
+  // 3. Airspeed Tape (Left)
+  const asiX = x + w * 0.16, asiY = y + h * 0.14, asiW = 68, asiH = h * 0.50;
+  const centerAsiY = asiY + asiH / 2;
+  ctx.fillStyle = 'rgba(10, 15, 24, 0.72)';
+  ctx.fillRect(asiX, asiY, asiW, asiH);
+  ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+  ctx.strokeRect(asiX, asiY, asiW, asiH);
+
+  if (state.failAirspeed) {
+    drawRedXBox(ctx, asiX, asiY, asiW, asiH, 'IAS');
+  } else {
+    ctx.save();
+    ctx.beginPath(); ctx.rect(asiX, asiY, asiW, asiH); ctx.clip();
+    const pxPerKt = 4.2;
+
+    // Color arcs (White 45-102, Green 50-125, Amber 125-154, Red >154)
+    const drawBand = (v1, v2, col, ox, bw) => {
+      const y1 = centerAsiY - (v2 - state.ias) * pxPerKt;
+      const y2 = centerAsiY - (v1 - state.ias) * pxPerKt;
+      ctx.fillStyle = col;
+      ctx.fillRect(asiX + asiW - ox, y1, bw, y2 - y1);
+    };
+    drawBand(20, 45, '#ef4444', 5, 5);
+    drawBand(50, 125, '#10b981', 5, 5);
+    drawBand(125, 154, '#f59e0b', 5, 5);
+    drawBand(154, 190, '#ef4444', 5, 5);
+    drawBand(45, 102, '#ffffff', 9, 4);
+
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 14px monospace';
+    ctx.textAlign = 'right';
+    for (let spd = 20; spd <= 180; spd += 5) {
+      const ty = centerAsiY - (spd - state.ias) * pxPerKt;
+      if (ty < asiY - 12 || ty > asiY + asiH + 12) continue;
+      const maj = spd % 10 === 0;
+      ctx.strokeStyle = '#fff';
+      ctx.beginPath();
+      ctx.moveTo(asiX + asiW - 10, ty);
+      ctx.lineTo(asiX + asiW - (maj ? 20 : 15), ty);
+      ctx.stroke();
+      if (maj) ctx.fillText(spd, asiX + asiW - 23, ty + 5);
+    }
+
+    // 6-sec Magenta Airspeed Trend Vector
+    if (Math.abs(state.iasRate) > 0.1) {
+      const trendPx = state.iasRate * 6 * pxPerKt;
+      ctx.strokeStyle = '#e040fb';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(asiX + asiW - 2, centerAsiY);
+      ctx.lineTo(asiX + asiW - 2, centerAsiY - trendPx);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Rolling IAS Pointer Box
+    ctx.fillStyle = '#05080e';
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 1.8;
+    ctx.fillRect(asiX + 3, centerAsiY - 18, asiW - 11, 36);
+    ctx.strokeRect(asiX + 3, centerAsiY - 18, asiW - 11, 36);
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 21px monospace';
+    ctx.textAlign = 'right';
+    ctx.fillText(Math.round(state.ias), asiX + asiW - 13, centerAsiY + 7);
+    ctx.textAlign = 'left';
+  }
+
+  // 4. Altimeter & VSI Tape (Right)
+  const altX = x + w * 0.72, altY = y + h * 0.14, altW = 84, altH = h * 0.50;
+  const centerAltY = altY + altH / 2;
+  ctx.fillStyle = 'rgba(10, 15, 24, 0.72)';
+  ctx.fillRect(altX, altY, altW, altH);
+  ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+  ctx.strokeRect(altX, altY, altW, altH);
+
+  if (state.failAltitude) {
+    drawRedXBox(ctx, altX, altY, altW + 34, altH, 'ALT');
+  } else {
+    ctx.save();
+    ctx.beginPath(); ctx.rect(altX, altY, altW, altH); ctx.clip();
+    const pxPerFt = 0.44;
+    const sFt = Math.floor((state.altitude - 350) / 20) * 20;
+    const eFt = Math.ceil((state.altitude + 350) / 20) * 20;
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 14px monospace';
+    ctx.textAlign = 'right';
+    for (let ft = sFt; ft <= eFt; ft += 20) {
+      const ty = centerAltY - (ft - state.altitude) * pxPerFt;
+      const maj = ft % 100 === 0;
+      ctx.strokeStyle = '#fff';
+      ctx.beginPath();
+      ctx.moveTo(altX, ty);
+      ctx.lineTo(altX + (maj ? 12 : 7), ty);
+      ctx.stroke();
+      if (maj) ctx.fillText(ft, altX + altW - 6, ty + 5);
+    }
+
+    // 6-sec Magenta Altitude Trend Vector
+    if (Math.abs(state.altDrumRate) > 40) {
+      const trendFt = (state.altDrumRate / 60) * 6;
+      const trendPx = trendFt * pxPerFt;
+      ctx.strokeStyle = '#e040fb';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(altX + 3, centerAltY);
+      ctx.lineTo(altX + 3, centerAltY - trendPx);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Rolling Altimeter Pointer Box (with rolling 20-ft drum digits!)
+    ctx.fillStyle = '#05080e';
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 1.8;
+    ctx.fillRect(altX + 9, centerAltY - 18, altW - 11, 36);
+    ctx.strokeRect(altX + 9, centerAltY - 18, altW - 11, 36);
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 19px monospace';
+    ctx.textAlign = 'right';
+    const hundreds = Math.floor(state.altitude / 100);
+    const tens = String(Math.floor(state.altitude % 100)).padStart(2, '0');
+    ctx.fillText(`${hundreds}${tens}`, altX + altW - 5, centerAltY + 7);
+    ctx.textAlign = 'left';
+
+    // VSI Strip
+    const vsiX = altX + altW + 2, vsiW = 34;
+    ctx.fillStyle = 'rgba(10, 15, 24, 0.72)';
+    ctx.fillRect(vsiX, altY + 18, vsiW, altH - 36);
+    ctx.strokeRect(vsiX, altY + 18, vsiW, altH - 36);
+
+    const vsiClamped = Math.max(-2000, Math.min(2000, state.vsi));
+    const vsiPtrY = centerAltY - (vsiClamped / 2000) * ((altH - 44) / 2);
+    ctx.fillStyle = '#05080e';
+    ctx.strokeStyle = '#fff';
+    ctx.fillRect(vsiX + 2, vsiPtrY - 9, 44, 18);
+    ctx.strokeRect(vsiX + 2, vsiPtrY - 9, 44, 18);
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 11px monospace';
+    ctx.fillText(Math.abs(state.vsi) >= 100 ? state.vsi : '0', vsiX + 5, vsiPtrY + 4);
+  }
+
+  // 5. Horizontal Situation Indicator (HSI)
+  const hsiY = y + h * 0.78, hsiR = h * 0.19;
+  ctx.save();
+  ctx.translate(cx, hsiY);
+
+  ctx.fillStyle = 'rgba(12, 18, 28, 0.88)';
+  ctx.beginPath(); ctx.arc(0, 0, hsiR, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.8; ctx.stroke();
+
+  if (state.failHeading) {
+    ctx.restore();
+    drawRedXBox(ctx, cx - hsiR, hsiY - hsiR, hsiR * 2, hsiR * 2, 'HDG');
+  } else {
+    // Magenta Turn Rate Trend Vector along top of HSI
+    if (Math.abs(state.turnRate) > 0.2) {
+      const sweep = Math.max(-0.45, Math.min(0.45, (state.turnRate * 6) * Math.PI / 180));
+      ctx.strokeStyle = '#e040fb';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(0, 0, hsiR + 3, -Math.PI / 2, -Math.PI / 2 + sweep, sweep < 0);
+      ctx.stroke();
+    }
+
+    ctx.save();
+    ctx.rotate(-state.heading * Math.PI / 180);
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 13px sans-serif';
+    ctx.textAlign = 'center';
+    for (let deg = 0; deg < 360; deg += 10) {
+      const a = (deg - 90) * Math.PI / 180;
+      const maj = deg % 30 === 0;
+      ctx.strokeStyle = '#fff';
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * (hsiR - 2), Math.sin(a) * (hsiR - 2));
+      ctx.lineTo(Math.cos(a) * (hsiR - (maj ? 11 : 6)), Math.sin(a) * (hsiR - (maj ? 11 : 6)));
+      ctx.stroke();
+      if (maj) {
+        const lbl = deg === 0 ? 'N' : (deg === 90 ? 'E' : (deg === 180 ? 'S' : (deg === 270 ? 'W' : String(deg / 10))));
+        ctx.save();
+        ctx.translate(Math.cos(a) * (hsiR - 21), Math.sin(a) * (hsiR - 21));
+        ctx.rotate(deg * Math.PI / 180);
+        ctx.fillText(lbl, 0, 4);
+        ctx.restore();
+      }
+    }
+    ctx.restore();
+
+    // Center White Airplane Icon
+    ctx.fillStyle = '#fff';
+    ctx.beginPath();
+    ctx.moveTo(0, -13); ctx.lineTo(3, -4); ctx.lineTo(13, 2); ctx.lineTo(13, 5);
+    ctx.lineTo(3, 2); ctx.lineTo(3, 11); ctx.lineTo(7, 13); ctx.lineTo(7, 16);
+    ctx.lineTo(-7, 16); ctx.lineTo(-7, 13); ctx.lineTo(-3, 11); ctx.lineTo(-3, 2);
+    ctx.lineTo(-13, 5); ctx.lineTo(-13, 2); ctx.lineTo(-3, -4);
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+
+    // Digital Heading Box
+    ctx.fillStyle = '#05080e';
+    ctx.strokeStyle = '#fff';
+    ctx.fillRect(cx - 28, hsiY - hsiR - 24, 56, 22);
+    ctx.strokeRect(cx - 28, hsiY - hsiR - 24, 56, 22);
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 15px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(String(Math.round(state.heading)).padStart(3, '0') + '°', cx, hsiY - hsiR - 8);
+    ctx.textAlign = 'left';
+  }
+
+  ctx.restore();
+}
+
+function drawRedXBox(ctx, x, y, w, h, label) {
+  ctx.fillStyle = 'rgba(15, 18, 25, 0.92)';
+  ctx.fillRect(x, y, w, h);
+  ctx.strokeStyle = '#ef4444';
+  ctx.lineWidth = 2.5;
+  ctx.strokeRect(x, y, w, h);
+  ctx.beginPath();
+  ctx.moveTo(x, y); ctx.lineTo(x + w, y + h);
+  ctx.moveTo(x + w, y); ctx.lineTo(x, y + h);
+  ctx.stroke();
+
+  ctx.fillStyle = '#ef4444';
+  ctx.font = 'bold 12px monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText(label, x + w / 2, y + h / 2 + 4);
+  ctx.textAlign = 'left';
+}
+
+/* ============================================================================
+   6. MAIN 60 FPS RENDER & ANIMATION LOOP
+   ============================================================================ */
+let lastTime = performance.now();
+function frame(now) {
+  const dt = Math.min(0.1, (now - lastTime) / 1000);
+  lastTime = now;
+  updatePhysics(dt);
+  renderScene();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
